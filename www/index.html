@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Кости — Cult of the Lamb: Woolhaven</title>
+<style>
+  :root {
+    --bg-dark: #120b0c;
+    --bg-panel: #2d1a1d;
+    --gold: #e6b85c;
+    --gold-glow: rgba(230, 184, 92, 0.45);
+    --crimson: #c92a2a;
+    --crimson-bright: #ff4d4d;
+    --ice: #74c0fc;
+    --ancient: #b197fc;
+    --ink: #1c1311;
+    --text-main: #f5efe6;
+    --text-muted: #a6958d;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    max-height: 920px;
+    background: radial-gradient(circle at 50% 35%, #2b181a 0%, #140b0c 85%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9);
+  }
+
+  #app::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(230, 184, 92, 0.22);
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.97);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 4px;
+    z-index: 10;
+  }
+
+  .coin-badge {
+    background: rgba(20, 11, 12, 0.85);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    color: var(--gold);
+    font-size: 15px;
+  }
+
+  .icon-btn {
+    background: var(--bg-panel);
+    border: 1.5px solid rgba(230, 184, 92, 0.4);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.93); }
+
+  .menu-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 0.5vh;
+  }
+
+  .emblem {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3d1e22 0%, #1a0d0f 75%);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(201, 42, 42, 0.35);
+    margin-bottom: 10px;
+    animation: floatEmblem 3.5s ease-in-out infinite;
+  }
+
+  @keyframes floatEmblem {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .title-main {
+    font-size: 34px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.9);
+    margin-bottom: 3px;
+  }
+
+  .title-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .menu-buttons {
+    width: 100%;
+    max-width: 290px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 2vh;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #1a0d0f;
+    background: linear-gradient(180deg, #f3cd7a 0%, #c99438 100%);
+    border: 2px solid #fff2cc;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(0.95); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 14.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-main);
+    background: linear-gradient(180deg, #3b2024 0%, #231214 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn-secondary:active { transform: scale(0.95); }
+
+  .btn-crusade {
+    background: linear-gradient(180deg, #6b1820 0%, #360b0f 100%);
+    border-color: var(--crimson-bright);
+    color: #ffd8d8;
+  }
+
+  .btn-ancient {
+    background: linear-gradient(180deg, #3b2259 0%, #1e1030 100%);
+    border-color: var(--ancient);
+    color: #e5dbff;
+  }
+  .tabs-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+
+  .tab-btn {
+    background: rgba(26, 14, 16, 0.9);
+    border: 1.5px solid rgba(230, 184, 92, 0.28);
+    color: var(--text-muted);
+    border-radius: 9px;
+    padding: 8px 5px;
+    font-size: 11.5px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .tab-btn.active { border-color: var(--gold); color: var(--gold); background: #331a1e; }
+  .tab-btn.tab-boss.active { border-color: var(--crimson-bright); color: #ff8787; }
+  .tab-btn.tab-wool.active { border-color: var(--ice); color: #a5d8ff; }
+  .tab-btn.tab-ancient.active { border-color: var(--ancient); color: #e5dbff; background: #26163b; }
+  .tab-btn.tab-wide { grid-column: span 2; }
+
+  .tarot-toggle-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(34, 18, 28, 0.85);
+    border: 1px solid rgba(177, 151, 252, 0.45);
+    border-radius: 9px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #e5dbff;
+  }
+
+  .tarot-switch {
+    background: #3b264d;
+    border: 1px solid #b197fc;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .tarot-switch.on { background: #7950f2; }
+
+  .tab-subtitle-bar {
+    width: 100%;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    padding: 4px 8px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 8px;
+  }
+
+  .opponents-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding: 2px;
+    flex: 1;
+  }
+
+  .opp-card {
+    background: linear-gradient(135deg, #2e1a1d 0%, #1d1012 100%);
+    border: 1.5px solid rgba(230, 184, 92, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .opp-card:active { transform: scale(0.97); }
+  .opp-card.boss-card { background: radial-gradient(circle at top right, #4a1216 0%, #1a090b 80%); border-color: var(--crimson-bright); }
+  .opp-card.wool-card { background: linear-gradient(135deg, #1b2836 0%, #121820 100%); border-color: rgba(116, 192, 252, 0.45); }
+  .opp-card.ancient-card { background: radial-gradient(circle at top right, #361c54 0%, #150b21 85%); border-color: var(--ancient); flex-direction: column; align-items: stretch; gap: 7px; }
+  .opp-card.sleeping { opacity: 0.52; filter: grayscale(0.7); border-color: #555; cursor: default; }
+
+  .ancient-top-row { display: flex; align-items: center; justify-content: space-between; }
+  .ancient-period { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ancient); font-weight: bold; }
+  .ancient-quote { font-size: 11px; color: #d0bfff; font-style: italic; background: rgba(0,0,0,0.35); padding: 5px 8px; border-radius: 7px; }
+
+  .cup-pill {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: bold;
+    display: inline-block;
+  }
+  .cup-silver { background: rgba(173, 181, 189, 0.22); border: 1px solid #ced4da; color: #e9ecef; }
+  .cup-gold { background: rgba(230, 184, 92, 0.22); border: 1px solid #ffd43b; color: #ffe066; }
+  .cup-diamond { background: rgba(116, 192, 252, 0.25); border: 1px solid #74c0fc; color: #a5d8ff; box-shadow: 0 0 8px rgba(116, 192, 252, 0.35); }
+
+  .trophy-shelf {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(18, 10, 26, 0.9);
+    border: 1px solid rgba(177, 151, 252, 0.4);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .trophy-slot strong { display: block; font-size: 16px; color: var(--gold); }
+  .trophy-slot span { font-size: 10px; color: var(--text-muted); }
+
+  .leader-row {
+    background: rgba(24, 14, 28, 0.88);
+    border: 1px solid rgba(230, 184, 92, 0.25);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .leader-row.me {
+    border-color: var(--gold);
+    background: linear-gradient(90deg, rgba(230, 184, 92, 0.18) 0%, rgba(45, 22, 58, 0.85) 100%);
+  }
+
+  .opp-left { display: flex; align-items: center; gap: 10px; }
+  .opp-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #140a0b;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    flex-shrink: 0;
+  }
+  .opp-info h3 { font-size: 14.5px; color: var(--text-main); margin-bottom: 2px; }
+  .opp-info p { font-size: 11px; color: var(--text-muted); }
+
+  .opp-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: 6px;
+  }
+
+  .diff-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(201, 42, 42, 0.25);
+    border: 1px solid var(--crimson);
+    color: #ff8787;
+    white-space: nowrap;
+  }
+  .diff-easy { background: rgba(64, 192, 87, 0.2); border-color: #40c057; color: #8ce99a; }
+  .diff-hard { background: rgba(250, 176, 5, 0.2); border-color: #fab005; color: #ffe066; }
+  .diff-super { background: rgba(253, 126, 20, 0.25); border-color: #fd7e14; color: #ffc078; }
+  .diff-unbearable { background: rgba(201, 42, 42, 0.45); border-color: #ff4d4d; color: #ffc9c9; font-weight: bold; }
+  .diff-winter { background: rgba(51, 154, 240, 0.25); border-color: #74c0fc; color: #a5d8ff; font-weight: bold; }
+  .diff-ancient { background: rgba(121, 80, 242, 0.3); border-color: #b197fc; color: #e5dbff; font-weight: bold; }
+  .bet-tag { font-size: 12px; color: var(--gold); font-weight: bold; }
+
+  .offline-box {
+    width: 100%;
+    margin: auto 0;
+    background: rgba(26, 14, 16, 0.9);
+    border: 1.5px solid var(--crimson-bright);
+    border-radius: 14px;
+    padding: 22px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .shop-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    overflow-y: auto;
+    padding: 6px 2px;
+    flex: 1;
+  }
+  .skin-card {
+    background: linear-gradient(180deg, #2b181b 0%, #190d0f 100%);
+    border: 1.5px solid rgba(230, 184, 92, 0.3);
+    border-radius: 12px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .skin-card.equipped { border-color: #51cf66; }
+  .skin-preview { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; }
+  .skin-name { font-size: 14px; font-weight: bold; color: var(--text-main); }
+  .skin-price { font-size: 12px; padding: 3px 10px; border-radius: 8px; background: rgba(0,0,0,0.45); color: var(--gold); font-weight: bold; }
+
+  .rules-box {
+    width: 100%;
+    flex: 1;
+    background: rgba(26, 14, 16, 0.85);
+    border: 1px solid rgba(230, 184, 92, 0.3);
+    border-radius: 12px;
+    padding: 15px;
+    overflow-y: auto;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13.5px;
+    line-height: 1.42;
+  }
+  .rule-item h4 { color: var(--gold); font-size: 15px; margin-bottom: 3px; }
+
+  #screen-game { padding: 8px 10px; justify-content: space-between; }
+  .player-strip {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(22, 12, 14, 0.85);
+    border: 1px solid rgba(230, 184, 92, 0.25);
+    border-radius: 10px;
+    padding: 5px 10px;
+    flex-shrink: 0;
+  }
+  .player-strip.active-turn { border-color: var(--gold); box-shadow: 0 0 14px rgba(230, 184, 92, 0.28); }
+  .p-identity { display: flex; align-items: center; gap: 8px; }
+  .p-avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #12090a;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+  }
+  .p-name { font-size: 13.5px; font-weight: bold; }
+  .p-status { font-size: 10px; color: var(--gold); }
+  .total-score { font-size: 21px; font-weight: bold; color: var(--gold); }
+
+  .tarot-strip { width: 100%; display: flex; justify-content: space-between; gap: 6px; font-size: 10px; flex-shrink: 0; }
+  .tarot-pill {
+    flex: 1;
+    background: rgba(45, 25, 58, 0.85);
+    border: 1px solid #b197fc;
+    border-radius: 7px;
+    padding: 2px 6px;
+    color: #e5dbff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .board-wrapper { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+  .col-scores { width: 100%; max-width: 225px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .col-score-val { font-size: 13px; font-weight: bold; color: var(--text-muted); background: rgba(0,0,0,0.35); border-radius: 5px; padding: 1px 0; }
+  .col-score-val.has-points { color: var(--text-main); }
+  .col-score-val.boosted { color: var(--gold); }
+
+  .board-grid {
+    width: 100%;
+    max-width: 225px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(15, 8, 9, 0.72);
+    padding: 6px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(230, 184, 92, 0.22);
+  }
+  .board-col { display: flex; flex-direction: column; gap: 4px; border-radius: 7px; padding: 2px; }
+  .board-col.selectable { cursor: pointer; background: rgba(230, 184, 92, 0.08); box-shadow: inset 0 0 0 1.5px rgba(230, 184, 92, 0.45); }
+  .cell { aspect-ratio: 1 / 1; width: 100%; background: rgba(36, 20, 22, 0.65); border: 1px dashed rgba(230, 184, 92, 0.2); border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+
+  .center-arena { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; min-height: 56px; flex-shrink: 0; }
+  .center-controls { display: flex; flex-direction: column; gap: 4px; }
+  .reroll-btn { background: linear-gradient(180deg, #5f3dc4 0%, #3b1d8c 100%); border: 1px solid #d0bfff; color: #fff; font-size: 10.5px; padding: 3px 7px; border-radius: 7px; cursor: pointer; font-weight: bold; }
+  .reroll-btn:disabled { opacity: 0.35; }
+  .turn-banner { font-size: 12.5px; color: var(--gold); font-weight: bold; max-width: 105px; line-height: 1.2; text-align: right; }
+  .dice-tray { width: 54px; height: 54px; border-radius: 12px; background: radial-gradient(circle, #381e21 0%, #1b0e10 100%); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; }
+
+  .die {
+    width: 82%;
+    height: 82%;
+    background: linear-gradient(145deg, #fbf4e6 0%, #dfd1b8 100%);
+    border-radius: 9px;
+    box-shadow: 0 3px 0 #9e8d72;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 14%;
+    gap: 2px;
+  }
+  .pip { width: 100%; height: 100%; border-radius: 50%; background-color: var(--ink); }
+
+  .skin-gold .die-skin { background: linear-gradient(145deg, #ffe066 0%, #d99b26 100%); box-shadow: 0 3px 0 #8c5e08; }
+  .skin-gold .die-skin .pip { background-color: #3d2200; }
+  .skin-blood .die-skin { background: linear-gradient(145deg, #a61e1e 0%, #5c0b0b 100%); box-shadow: 0 3px 0 #2b0303; border: 1px solid #ff6b6b; }
+  .skin-blood .die-skin .pip { background-color: #fff5f5; }
+  .skin-shroom .die-skin { background: linear-gradient(145deg, #3b2854 0%, #1f1233 100%); box-shadow: 0 3px 0 #120821; border: 1px solid #63e6be; }
+  .skin-shroom .die-skin .pip { background-color: #63e6be; }
+  .skin-winter .die-skin { background: linear-gradient(145deg, #d0ebff 0%, #74c0fc 100%); box-shadow: 0 3px 0 #1c7ed6; }
+  .skin-winter .die-skin .pip { background-color: #0b2545; }
+  .skin-death .die-skin { background: linear-gradient(145deg, #2b2b2b 0%, #0d0d0d 100%); box-shadow: 0 3px 0 #000; border: 1px solid #ff4d4d; }
+  .skin-death .die-skin .pip { background-color: #ff4d4d; }
+
+  .die.combo-2 { outline: 2px solid #ffd43b; }
+  .die.combo-3 { outline: 2.5px solid #ff4d4d; }
+
+  .float-popup {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff4d4d;
+    text-shadow: 0 2px 8px #000;
+    pointer-events: none;
+    z-index: 30;
+    animation: floatUpFade 1s ease-out forwards;
+  }
+
+  .bark-bubble {
+    position: absolute;
+    top: 42px;
+    left: 12px;
+    right: 12px;
+    background: rgba(18, 9, 10, 0.94);
+    border: 1.5px solid var(--crimson-bright);
+    color: #ffd8d8;
+    font-size: 11px;
+    font-style: italic;
+    padding: 5px 9px;
+    border-radius: 9px;
+    z-index: 25;
+    text-align: center;
+    animation: fadeInOut 2.4s ease forwards;
+  }
+
+  @keyframes floatUpFade {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+    25% { opacity: 1; transform: translate(-50%, -18px) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); }
+  }
+  @keyframes fadeInOut {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes dieRoll3D {
+    0% { transform: scale(0.4) rotate(-180deg); opacity: 0.3; }
+    50% { transform: scale(1.18) rotate(25deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes diePlacePop {
+    0% { transform: scale(1.35) translateY(-10px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+  @keyframes boardShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+  .anim-roll { animation: dieRoll3D 0.4s ease forwards; }
+  .anim-place { animation: diePlacePop 0.28s ease forwards; }
+  .anim-shake { animation: boardShake 0.35s ease-in-out; }
+
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 5, 6, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: auto; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: radial-gradient(circle at top, #361d21 0%, #1c0e10 100%);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+  }
+  .modal-title { font-size: 25px; color: var(--gold); margin-bottom: 6px; text-transform: uppercase; }
+  .modal-scores { display: flex; justify-content: space-around; background: rgba(0,0,0,0.4); border-radius: 10px; padding: 10px; margin: 12px 0; }
+  .m-score-block span { display: block; font-size: 12px; color: var(--text-muted); }
+  .m-score-block strong { font-size: 23px; color: var(--text-main); }
+  .modal-reward { font-size: 14px; color: var(--gold); margin-bottom: 16px; font-weight: bold; line-height: 1.35; }
+  .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+</style>
+</head>
+<body class="skin-bone">
+<div id="app">
+  <section id="screen-menu" class="screen active">
+    <div class="top-bar">
+      <div class="coin-badge">🪙 <span id="menu-coins">50</span></div>
+      <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊 Звук</button>
+    </div>
+
+    <div class="menu-hero">
+      <div class="emblem">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <rect x="10" y="10" width="44" height="44" rx="10" fill="#f4ebd9" stroke="#e6b85c" stroke-width="3"/>
+          <circle cx="22" cy="22" r="4.5" fill="#c92a2a"/>
+          <circle cx="42" cy="22" r="4.5" fill="#1c1311"/>
+          <circle cx="32" cy="32" r="5" fill="#c92a2a"/>
+          <circle cx="22" cy="42" r="4.5" fill="#1c1311"/>
+          <circle cx="42" cy="42" r="4.5" fill="#c92a2a"/>
+        </svg>
+      </div>
+      <h1 class="title-main">Кости</h1>
+      <p class="title-sub">Cult of the Lamb • Woolhaven</p>
+    </div>
+
+    <div class="menu-buttons">
+      <button class="btn-primary" onclick="showScreen('screen-shack')">Играть</button>
+      <button class="btn-secondary btn-crusade" onclick="startCrusade()">Поход ❤️❤️❤️</button>
+      <button class="btn-secondary btn-ancient" onclick="openChallengesScreen()">Челленджи 🌐</button>
+      <button class="btn-secondary" onclick="showScreen('screen-shop')">Лавка Руно</button>
+      <button class="btn-secondary" onclick="showScreen('screen-rules')">Правила</button>
+    </div>
+  </section>
+
+  <section id="screen-challenges" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="chal-coins">50</span></div>
+    </div>
+
+    <div style="text-align:center; margin: 2px 0;">
+      <h2 style="color:var(--ancient); font-size:18px;">Пробуждение Древних 🌐</h2>
+      <p id="chal-season-title" style="color:var(--text-muted); font-size:11px;">Загрузка древних свитков...</p>
+    </div>
+
+    <div class="tabs-grid" style="margin: 5px 0;">
+      <button class="tab-btn tab-ancient active" id="subtab-bosses" onclick="switchChallengeSubtab('bosses')">Древние Епископы</button>
+      <button class="tab-btn tab-ancient" id="subtab-leaders" onclick="switchChallengeSubtab('leaders')">Доска лидеров 🏆</button>
+    </div>
+
+    <div class="opponents-list" id="challenges-container"></div>
+
+    <button class="icon-btn" style="width:100%; margin-top:6px;" onclick="loadOnlineChallenges(true)">🔄 Обновить свитки из сети</button>
+  </section>
+
+  <section id="screen-shack" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="shack-coins">50</span></div>
+    </div>
+
+    <div class="tabs-grid">
+      <button class="tab-btn active" id="tab-shack" onclick="selectTab('shack')">Одинокая Хижина</button>
+      <button class="tab-btn" id="tab-bishops" onclick="selectTab('bishops')">Земли Древней Веры</button>
+      <button class="tab-btn tab-boss" id="tab-boss" onclick="selectTab('boss')">Тот-Кто-Ждёт 💀</button>
+      <button class="tab-btn tab-wool" id="tab-woolhaven" onclick="selectTab('woolhaven')">Вулхейвен ❄️</button>
+      <button class="tab-btn tab-wide" id="tab-passerby" onclick="selectTab('passerby')">Проходимец (обновление раз в 3ч)</button>
+    </div>
+
+    <div class="tarot-toggle-bar">
+      <span>🔮 Карты Таро (модификаторы)</span>
+      <button class="tarot-switch on" id="btn-tarot-toggle" onclick="toggleTarot()">ВКЛ</button>
+    </div>
+
+    <div class="tab-subtitle-bar" id="tab-subtitle">Завсегдатаи Одинокой Хижины</div>
+    <div class="opponents-list" id="opponents-container"></div>
+  </section>
+
+  <section id="screen-shop" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="shop-coins">50</span></div>
+    </div>
+    <div style="text-align:center; margin: 6px 0;">
+      <h2 style="color:var(--gold); font-size:20px;">Лавка Руно</h2>
+      <p style="color:var(--text-muted); font-size:12px;">Выбери облик своих игральных костей</p>
+    </div>
+    <div class="shop-grid" id="shop-container"></div>
+  </section>
+
+  <section id="screen-rules" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Назад</button>
+      <span style="color: var(--gold); font-weight: bold;">Свод правил</span>
+    </div>
+    <div class="rules-box">
+      <div class="rule-item">
+        <h4>1. Базовые правила</h4>
+        <p>По очереди бросайте кость и ставьте на поле 3×3. Одинаковые кости в одном столбце умножаются: (4+4)×2 = 16, (6+6+6)×3 = 54. Совпадение в столбце врага уничтожает его кости.</p>
+      </div>
+      <div class="rule-item">
+        <h4>2. Челленджи 🌐 и Костяные Кубки</h4>
+        <p>Дневной, Недельный и Месячный Древние Епископы пробуждаются онлайн из миллиардов комбинаций. За победу даётся кубок в зависимости от сложности: Костяной серебряный 🦴, Костяной золотой 🏆 или Костяной алмазный 💎. После победы босс впадает в вечную спячку!</p>
+      </div>
+      <div class="rule-item">
+        <h4>3. Карты Таро 🔮 и Поход ❤️❤️❤️</h4>
+        <p>Золотое Руно (комбо ×4), Глаз Змеи (единица взрывает весь столбец), Шулер (переброс), Жажда Крови (+4 очка за снос). В Походе 6 боёв на 3 сердца с джекпотом +250 🪙.</p>
+      </div>
+    </div>
+    <button class="btn-primary" style="max-width: 280px;" onclick="showScreen('screen-shack')">К столу</button>
+  </section>
+
+  <section id="screen-game" class="screen">
+    <div class="player-strip" id="strip-opp">
+      <div class="p-identity">
+        <div class="p-avatar-sm" id="game-opp-avatar">🐀</div>
+        <div>
+          <div class="p-name" id="game-opp-name">Ратау</div>
+          <div class="p-status" id="game-opp-status">Ожидает...</div>
+        </div>
+      </div>
+      <div class="total-score" id="score-opp-total">0</div>
+    </div>
+
+    <div class="tarot-strip" id="tarot-arena-strip" style="display:none;">
+      <div class="tarot-pill" id="pill-player-tarot">🔮 Ты: —</div>
+      <div class="tarot-pill" id="pill-opp-tarot" style="text-align:right;">Враг: — 🔮</div>
+    </div>
+
+    <div class="board-wrapper" id="opp-board-wrap">
+      <div class="board-grid" id="board-opp"></div>
+      <div class="col-scores" id="col-scores-opp"></div>
+    </div>
+
+    <div class="center-arena">
+      <div class="center-controls">
+        <button class="icon-btn" onclick="quitMatch()">✕ Выйти</button>
+        <button class="reroll-btn" id="btn-reroll" style="display:none;" onclick="useTarotReroll()">🎲 Переброс (1)</button>
+      </div>
+      <div class="dice-tray">
+        <div id="active-die-slot"></div>
+      </div>
+      <div class="turn-banner" id="turn-banner">Твой ход</div>
+    </div>
+
+    <div class="board-wrapper" id="player-board-wrap">
+      <div class="col-scores" id="col-scores-player"></div>
+      <div class="board-grid" id="board-player"></div>
+    </div>
+
+    <div class="player-strip" id="strip-player">
+      <div class="p-identity">
+        <div class="p-avatar-sm">🐑</div>
+        <div>
+          <div class="p-name" id="game-player-name">Агнец</div>
+          <div class="p-status" id="game-player-status">Выбери столбец</div>
+        </div>
+      </div>
+      <div class="total-score" id="score-player-total">0</div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Победа!</h2>
+      <p id="modal-quote" style="font-size: 12.5px; color: var(--text-muted); font-style: italic;"></p>
+      <div class="modal-scores">
+        <div class="m-score-block">
+          <span>Агнец</span>
+          <strong id="final-player-score">0</strong>
+        </div>
+        <div class="m-score-block">
+          <span id="final-opp-label">Ратау</span>
+          <strong id="final-opp-score">0</strong>
+        </div>
+      </div>
+      <div class="modal-reward" id="modal-reward">+10 🪙</div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-modal-next" onclick="restartMatch()">Сыграть ещё</button>
+        <button class="btn-secondary" onclick="closeModalToShack()">В меню выбора</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const SHACK_OPPONENTS = [
+    { id: 'ratau', name: 'Ратау', avatar: '🐀', title: 'Бывший носитель короны', diffLabel: 'Новичок', diffClass: 'diff-easy', skill: 0.15, bet: 10,
+      winQuote: '«Ха! Старый крыс ещё помнит пару трюков!»', loseQuote: '«Отличная партия, мой юный друг.»',
+      barks: ['«Неплохой бросок!»', '«Ах ты хитрый ягнёнок!»'] },
+    { id: 'flinky', name: 'Флинки', avatar: '🦊', title: 'Хитрый завсегдатай хижины', diffLabel: 'Опытный', diffClass: 'diff-hard', skill: 0.42, bet: 15,
+      winQuote: '«Твои кости слишком предсказуемы!»', loseQuote: '«Хмф... Тебе просто повезло с бросками.»',
+      barks: ['«Я видел этот ход заранее!»', '«Эй, не трогай моё комбо!»'] },
+    { id: 'klunko', name: 'Клунко и Боп', avatar: '🦉', title: 'Неразлучный дуэт', diffLabel: 'Мастер', diffClass: 'diff-super', skill: 0.70, bet: 25,
+      winQuote: '«Мы вдвоём думаем быстрее тебя!»', loseQuote: '«Боп говорит, что ты сжульничал...»',
+      barks: ['«Боп, бей в левый столбец!»', '«Ой-ой, Боп, он сломал наши кубики!»'] },
+    { id: 'shrumy', name: 'Шруми', avatar: '🍄', title: 'Грибной гроссмейстер', diffLabel: 'Легенда', diffClass: 'diff-unbearable', skill: 0.90, bet: 45,
+      winQuote: '«Споры предсказали твой проигрыш.»', loseQuote: '«Ты превзошёл даже великий мицелий!»',
+      barks: ['«Мицелий шепчет мне верный путь...»', '«Грибница в ярости!»'] }
+  ];
+
+  const BISHOP_OPPONENTS = [
+    { id: 'leshy', name: 'Леший', avatar: '🌿', title: 'Епископ Чащи', diffLabel: 'Епископ I', diffClass: 'diff-easy', skill: 0.50, bet: 30,
+      winQuote: '«Корни Чащи оплели твои кости!»', loseQuote: '«Гррх... Твоя дерзость не знает границ!»',
+      barks: ['«Чаща поглотит твои очки!»', '«Я чую твой страх!»'] },
+    { id: 'heket', name: 'Хескет', avatar: '🐸', title: 'Епископ Топи', diffLabel: 'Епископ II', diffClass: 'diff-hard', skill: 0.68, bet: 45,
+      winQuote: '«Голод поглотил твою удачу!»', loseQuote: '«Ты подавишься своей победой!»',
+      barks: ['«Мой голод до побед неутолим!»', '«Жалкие кости!»'] },
+    { id: 'kallamar', name: 'Калламар', avatar: '🦑', title: 'Епископ Земноводья', diffLabel: 'Епископ III', diffClass: 'diff-super', skill: 0.84, bet: 65,
+      winQuote: '«О-о, я правда выиграл?! Не трогай меня!»', loseQuote: '«П-пощади! Это всего лишь игра!»',
+      barks: ['«П-пожалуйста, не ломай мои шестёрки!»', '«Ой, я собрал комбо!»'] },
+    { id: 'shamura', name: 'Шамура', avatar: '🕷️', title: 'Епископ Шёлковой Колыбели', diffLabel: 'Епископ IV', diffClass: 'diff-unbearable', skill: 0.95, bet: 90,
+      winQuote: '«Нити судьбы сплелись в мою пользу...»', loseQuote: '«Острый ум... достойный наследника.»',
+      barks: ['«Я вижу все исходы партии...»', '«Тонкая нить оборвалась...»'] }
+  ];
+
+  const BOSS_OPPONENTS = [
+    { id: 'aym', name: 'Аим', avatar: '🐈‍⬛', title: 'Страж Врат • Клинок Смерти', diffLabel: 'сложно', diffClass: 'diff-hard', skill: 0.72, bet: 55, isBoss: true,
+      winQuote: '«Никто не пройдёт мимо стражей Того-Кто-Ждёт!»', loseQuote: '«Брат... Баал отомстит за моё поражение...»',
+      barks: ['«Мой клинок рассечёт твои столбцы!»', '«За нашего Владыку!»'] },
+    { id: 'baal', name: 'Баал', avatar: '🐆', title: 'Страж Врат • Молот Бездны', diffLabel: 'супер сложно', diffClass: 'diff-super', skill: 0.93, bet: 85, isBoss: true,
+      winQuote: '«Твои кости рассыпались в прах!»', loseQuote: '«Невероятно... Теперь тебе предстоит встретиться с Ним...»',
+      barks: ['«Сокрушу твоё поле в щепки!»', '«Ярость Бездны!»'] },
+    { id: 'narinder', name: 'Тот-Кто-Ждёт', avatar: '💀', title: 'Бог Смерти • Идеальный расчёт', diffLabel: 'невыносимо 💀', diffClass: 'diff-unbearable', skill: 1.0, isMastermind: true, bet: 130, isBoss: true,
+      winQuote: '«Смерть всегда забирает своё, Агнец.»', loseQuote: '«Невозможно... Ты одолел саму Смерть!»',
+      barks: ['«Твоя судьба уже решена.»', '«Смерть не ошибается.»'] }
+  ];
+
+  const WOOLHAVEN_OPPONENTS = [
+    { id: 'aniel', name: 'Аниэль', avatar: '🐏', title: 'Учёный Вулхейвена', diffLabel: 'Знаток', diffClass: 'diff-easy', skill: 0.35, bet: 20, isWool: true,
+      winQuote: '«Мои расчёты древних свитков не подвели!»', loseQuote: '«Запишу твою тактику в хроники Вулхейвена.»',
+      barks: ['«Согласно свиткам, это верный ход!»', '«Любопытная вероятность!»'] },
+    { id: 'baraq', name: 'Барак', avatar: '🦙', title: 'Скотовод Вулхейвена', diffLabel: 'Опытный', diffClass: 'diff-hard', skill: 0.55, bet: 35, isWool: true,
+      winQuote: '«Крепкая шерсть и крепкие кости — залог победы!»', loseQuote: '«Ну и хватка у тебя, собрат!»',
+      barks: ['«В горах Вулхейвена мы играем жёстко!»', '«Хорошее было стадо шестёрок...»'] },
+    { id: 'koka', name: 'Кока', avatar: '🔮', title: 'Прорицательница Таро', diffLabel: 'Провидец', diffClass: 'diff-hard', skill: 0.68, bet: 50, isWool: true,
+      winQuote: '«Карты предсказали твой проигрыш.»', loseQuote: '«Твоя судьба скрыта от моего взора!»',
+      barks: ['«Я вижу тройку в твоём будущем...»', '«Туман сгущается над полем!»'] },
+    { id: 'rami', name: 'Рами', avatar: '🔥', title: 'Опалённый Кузнец', diffLabel: 'Мастер', diffClass: 'diff-super', skill: 0.80, bet: 65, isWool: true,
+      winQuote: '«Мои кости выкованы в горниле Вулхейвена!»', loseQuote: '«Твой удар сильнее моего молота!»',
+      barks: ['«Закалим этот столбец!»', '«Искры летят во все стороны!»'] },
+    { id: 'yorabba', name: 'Йорабба', avatar: '⚔️', title: 'Воин Вулхейвена', diffLabel: 'Ветеран', diffClass: 'diff-super', skill: 0.88, bet: 80, isWool: true,
+      winQuote: '«Воины Вулхейвена непобедимы!»', loseQuote: '«Достойный бой, последний из Агнцев.»',
+      barks: ['«В атаку на центральный ряд!»', '«Щит не пробит!»'] },
+    { id: 'marchosias', name: 'Мархозиас', avatar: '🐺', title: 'Вожак Вольной Стаи', diffLabel: 'Хищник', diffClass: 'diff-unbearable', skill: 0.94, bet: 100, isWool: true,
+      winQuote: '«Стая растерзала твои комбинации!»', loseQuote: '«Ррр... Ты волк в овечьей шкуре!»',
+      barks: ['«Стая чует слабый столбец!»', '«Охота началась!»'] },
+    { id: 'yngya', name: 'Ингья', avatar: '❄️', title: 'Богиня Зимы • Покровительница Агнцев', diffLabel: 'невыносимо ❄️', diffClass: 'diff-winter', skill: 1.0, isMastermind: true, bet: 150, isWool: true,
+      winQuote: '«Вечная мерзлота сковала твои кости...»', loseQuote: '«Твоё пламя растопило лёд горы...»',
+      barks: ['«Холод Вулхейвена гасит твои комбо...»', '«Снежная буря сметёт твоё поле!»'] }
+  ];
+
+  const TAROT_CARDS = [
+    { id: 'fleece', name: 'Золотое Руно', desc: 'Комбо из 3 костей умножается на ×4' },
+    { id: 'snake', name: 'Глаз Змеи', desc: 'Единица взрывает весь столбец врага' },
+    { id: 'cheater', name: 'Шулер', desc: '1 переброс кости за партию' },
+    { id: 'bloodlust', name: 'Жажда Крови', desc: '+4 очка за каждую снесённую кость' },
+    { id: 'blessing', name: 'Благословение', desc: '+6 стартовых очков к счёту' }
+  ];
+
+  const DICE_SKINS = [
+    { id: 'skin-bone', name: 'Костяные', price: 0, previewClass: '' },
+    { id: 'skin-gold', name: 'Золото Мидаса', price: 60, previewClass: 'skin-gold' },
+    { id: 'skin-blood', name: 'Кровь Еретика', price: 100, previewClass: 'skin-blood' },
+    { id: 'skin-shroom', name: 'Споры Шруми', price: 140, previewClass: 'skin-shroom' },
+    { id: 'skin-winter', name: 'Лёд Вулхейвена', price: 180, previewClass: 'skin-winter' },
+    { id: 'skin-death', name: 'Кости Смерти', price: 250, previewClass: 'skin-death' }
+  ];
+
+  const FOLLOWER_NAMES = ['Брегор', 'Мару', 'Тиббс', 'Валла', 'Грегор', 'Лунара', 'Джулиан', 'Фенрис', 'Мира', 'Торн', 'Астрид', 'Кай', 'Нора', 'Харви', 'Зефир', 'Оливер', 'Рейвен', 'Сора', 'Фрейя', 'Драго'];
+  const FOLLOWER_AVATARS = ['🐶', '🐱', '🐰', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐵', '🐔', '🐧', '🦄', '🦌', '🐺'];
+  const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+
+  const ANC_PREFIX = ['Мал', 'Аза', 'Кро', 'Вор', 'Зул', 'Нар', 'Тал', 'Мор', 'Ксар', 'Бел', 'Игг', 'Сет', 'Вал', 'Дра', 'Кор', 'Ур', 'Аб', 'Шуб', 'Йог', 'Хаст', 'Ньяр', 'Оз', 'Раг', 'Сар', 'Тар', 'Ул', 'Фен', 'Хар', 'Ца', 'Эл', 'Яг', 'Гар', 'Кел', 'Лор', 'Нек', 'Ом', 'Пан', 'Рев', 'Сиг', 'Тир'];
+  const ANC_SUFFIX = ['фас', 'тот', 'нос', 'гот', 'дур', 'ракс', 'вейн', 'зис', 'мор', 'тис', 'лок', 'зар', 'гул', 'рон', 'тар', 'кир', 'дон', 'вен', 'мир', 'сар', 'лиан', 'трис', 'бор', 'гаш', 'никс', 'орн', 'пел', 'рион', 'сул', 'теп', 'ург', 'вокс', 'хал', 'цир', 'шар', 'эон', 'юл', 'якс', 'амон', 'егор'];
+  const ANC_EPITHET = ['Прядильщик Пепла', 'Пожиратель Костей', 'Владыка Первой Короны', 'Хранитель Пустоты', 'Ткач Забытых Снов', 'Жнец Древней Веры', 'Вестник Затмения', 'Страж Катакомб', 'Повелитель Тишины', 'Скульптор Теней', 'Пророк Бездны', 'Холодный Судья', 'Собиратель Черепов', 'Шепчущий во Тьме', 'Костяной Архитектор', 'Потухшее Солнце', 'Осколок Вечности', 'Первородный Еретик', 'Владыка Безмолвия', 'Пожиратель Свитков'];
+  const ANC_TITLES = ['Древний Епископ Забытых Катакомб', 'Первородный Епископ Пустоты', 'Архи-Епископ Доисторической Веры', 'Владыка Запечатанного Склепа', 'Патриарх Допотопного Культа', 'Хранитель Треснувшей Короны', 'Епископ Пепельного Престола', 'Старейшина Забытого Обряда'];
+  const ANC_AVATARS = ['🦂', '🐙', '👑', '👁️', '🐉', '🦇', '🕷️', '💀', '🗿', '🕯️', '🔮', '⚰️', '🦴', '🐍', '🦉', '🐺', '🐗', '🦅', '🌑', '🩸'];
+  const GH_HOST = 'https://' + 'raw.githubusercontent.com/';
+  const GH_PATH = 'k90512873-cmyk/knuclebones-android/main/www/challenges.json';
+
+  let activeTab = 'shack';
+  let passerbyTimer = null;
+  let tarotEnabled = true;
+  let playerTarot = null;
+  let oppTarot = null;
+  let playerBonusScore = 0;
+  let oppBonusScore = 0;
+  let rerollsLeft = 0;
+  let crusadeState = { active: false, hearts: 3, stage: 0, roster: [] };
+  let isChallengeMatch = false;
+  let challengeSubtab = 'bosses';
+
+  let coins = parseInt(localStorage.getItem('cotl_knuckle_coins') || '50', 10);
+  let ownedSkins = JSON.parse(localStorage.getItem('cotl_owned_skins') || '["skin-bone"]');
+  let equippedSkin = localStorage.getItem('cotl_equipped_skin') || 'skin-bone';
+  let sleptAncients = JSON.parse(localStorage.getItem('cotl_slept_ancients') || '[]');
+  let boneCups = JSON.parse(localStorage.getItem('cotl_bone_cups') || '{"silver":0,"gold":0,"diamond":0}');
+  document.body.className = equippedSkin;
+
+  const PIP_MAP = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  let soundEnabled = true;
+  let currentOpponent = SHACK_OPPONENTS[0];
+  let playerCols = [[], [], []];
+  let oppCols = [[], [], []];
+  let currentDie = null;
+  let isPlayerTurn = true;
+  let isBusy = false;
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function playTone(freq, type, duration, vol = 0.12) {
+    if (!soundEnabled) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sfxRoll() { playTone(260, 'triangle', 0.08, 0.14); setTimeout(() => playTone(340, 'triangle', 0.09, 0.12), 60); }
+  function sfxPlace() { playTone(180, 'sine', 0.12, 0.18); if (navigator.vibrate) navigator.vibrate(18); }
+  function sfxSmash() { playTone(110, 'sawtooth', 0.25, 0.2); setTimeout(() => playTone(75, 'square', 0.22, 0.18), 70); if (navigator.vibrate) navigator.vibrate([35, 30, 50]); }
+  function sfxWin() { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.25, 0.15), i * 110)); }
+  function sfxLose() { [330, 293, 246, 196].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.28, 0.12), i * 130)); }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+  }
+
+  function toggleTarot() {
+    tarotEnabled = !tarotEnabled;
+    const btn = document.getElementById('btn-tarot-toggle');
+    btn.textContent = tarotEnabled ? 'ВКЛ' : 'ВЫКЛ';
+    btn.classList.toggle('on', tarotEnabled);
+  }
+
+  function updateCoinsUI() {
+    if (coins < 10) coins = 10;
+    localStorage.setItem('cotl_knuckle_coins', coins.toString());
+    document.getElementById('menu-coins').textContent = coins;
+    document.getElementById('shack-coins').textContent = coins;
+    document.getElementById('shop-coins').textContent = coins;
+    const chalEl = document.getElementById('chal-coins');
+    if (chalEl) chalEl.textContent = coins;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'screen-shack') {
+      crusadeState.active = false;
+      isChallengeMatch = false;
+      selectTab(activeTab);
+    } else if (id === 'screen-shop') {
+      renderShop();
+    } else if (passerbyTimer) {
+      clearInterval(passerbyTimer);
+      passerbyTimer = null;
+    }
+  }
+
+  function hashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967296;
+  }
+
+  function generateAncientBoss(typeKey, periodLabel, slotNumber, offset) {
+    const baseKey = typeKey + '_' + slotNumber + '_' + offset;
+    const r1 = hashSeed(baseKey + '_n1');
+    const r2 = hashSeed(baseKey + '_n2');
+    const r3 = hashSeed(baseKey + '_ep');
+    const r4 = hashSeed(baseKey + '_ti');
+    const r5 = hashSeed(baseKey + '_av');
+    const r6 = hashSeed(baseKey + '_df');
+
+    const name = ANC_PREFIX[Math.floor(r1 * ANC_PREFIX.length)] +
+                 ANC_SUFFIX[Math.floor(r2 * ANC_SUFFIX.length)] + ', ' +
+                 ANC_EPITHET[Math.floor(r3 * ANC_EPITHET.length)];
+    const title = ANC_TITLES[Math.floor(r4 * ANC_TITLES.length)];
+    const avatar = ANC_AVATARS[Math.floor(r5 * ANC_AVATARS.length)];
+
+    let diffLabel, skill, isMastermind, mult;
+    if (typeKey === 'daily') {
+      if (r6 < 0.45) { diffLabel = 'ДРЕВНИЙ • ЛЁГКИЙ'; skill = 0.45; isMastermind = false; mult = 1; }
+      else if (r6 < 0.85) { diffLabel = 'ДРЕВНИЙ • СЛОЖНО'; skill = 0.80; isMastermind = false; mult = 1.5; }
+      else { diffLabel = 'ДРЕВНИЙ • НЕВЫНОСИМО'; skill = 1.0; isMastermind = true; mult = 2.5; }
+    } else if (typeKey === 'weekly') {
+      if (r6 < 0.55) { diffLabel = 'ДРЕВНИЙ • СУПЕР СЛОЖНО'; skill = 0.93; isMastermind = false; mult = 2.5; }
+      else { diffLabel = 'ДРЕВНИЙ • НЕВЫНОСИМО'; skill = 1.0; isMastermind = true; mult = 3.5; }
+    } else {
+      diffLabel = 'АРХИ-ЕПИСКОП • НЕВЫНОСИМО';
+      skill = 1.0;
+      isMastermind = true;
+      mult = 6;
+    }
+
+    const reward = Math.round(100 * mult);
+    return {
+      id: 'anc_' + baseKey,
+      period: periodLabel,
+      name: name,
+      avatar: avatar,
+      title: title,
+      diffLabel: diffLabel,
+      skill: skill,
+      isMastermind: isMastermind,
+      reward: reward,
+      wakeQuote: '«Прошло ' + (1000 + Math.floor(r1 * 8999)) + ' лет... Кто посмел разбудить меня?!»',
+      sleepQuote: '«Мой час истёк... Возвращаюсь в вечную спячку...»',
+      winQuote: '«Древняя вера сокрушила тебя, юный Агнец!»',
+      barks: ['«Я видел рождение этих костей!»', '«Сон веков придал мне сил!»', '«Ты пожалеешь, что нарушил мой покой!»']
+    };
+  }
+
+  function getCupInfo(item) {
+    const lbl = (item.diffLabel || '').toLowerCase();
+    const sk = item.skill || 0.5;
+    if (lbl.includes('невыносимо') || sk >= 0.98) {
+      return { type: 'diamond', name: 'Костяной алмазный кубок', icon: '💎', cls: 'cup-diamond', pts: 500 };
+    }
+    if (lbl.includes('супер') || lbl.includes('сложно') || sk >= 0.72) {
+      return { type: 'gold', name: 'Костяной золотой кубок', icon: '🏆', cls: 'cup-gold', pts: 250 };
+    }
+    return { type: 'silver', name: 'Костяной серебряный кубок', icon: '🦴', cls: 'cup-silver', pts: 100 };
+  }
+
+  function openChallengesScreen() {
+    crusadeState.active = false;
+    showScreen('screen-challenges');
+    switchChallengeSubtab('bosses');
+  }
+
+  function switchChallengeSubtab(sub) {
+    challengeSubtab = sub;
+    document.getElementById('subtab-bosses').classList.toggle('active', sub === 'bosses');
+    document.getElementById('subtab-leaders').classList.toggle('active', sub === 'leaders');
+    if (sub === 'leaders') {
+      renderLeaderboard();
+    } else {
+      loadOnlineChallenges(false);
+    }
+  }
+
+  function renderLeaderboard() {
+    const container = document.getElementById('challenges-container');
+    const seasonEl = document.getElementById('chal-season-title');
+    seasonEl.textContent = 'Зал Славы Бездны • Рейтинг кубков';
+
+    const myPoints = (boneCups.diamond * 500) + (boneCups.gold * 250) + (boneCups.silver * 100) + (sleptAncients.length * 50);
+
+    const rivals = [
+      { name: 'Тот-Кто-Ждёт 💀', pts: 2450, cups: '💎×3 🏆×2 🦴×2' },
+      { name: 'Ингья, Богиня Зимы ❄️', pts: 1900, cups: '💎×2 🏆×3 🦴×1' },
+      { name: 'Шамура 🕷️', pts: 1350, cups: '💎×1 🏆×3 🦴×1' },
+      { name: 'Шруми 🍄', pts: 850, cups: '💎×0 🏆×2 🦴×3' },
+      { name: 'Ратау 🐀', pts: 300, cups: '💎×0 🏆×0 🦴×3' },
+      { name: 'Агнец (Ты) 🐑', pts: myPoints, cups: '💎×' + boneCups.diamond + ' 🏆×' + boneCups.gold + ' 🦴×' + boneCups.silver, isMe: true }
+    ];
+    rivals.sort((a, b) => b.pts - a.pts);
+
+    let html =
+      '<div class="trophy-shelf">' +
+        '<div class="trophy-slot"><strong>🦴 ' + boneCups.silver + '</strong><span>Костяной серебр.</span></div>' +
+        '<div class="trophy-slot"><strong>🏆 ' + boneCups.gold + '</strong><span>Костяной золотой</span></div>' +
+        '<div class="trophy-slot"><strong>💎 ' + boneCups.diamond + '</strong><span>Костяной алмаз.</span></div>' +
+      '</div>';
+
+    rivals.forEach((r, i) => {
+      html +=
+        '<div class="leader-row' + (r.isMe ? ' me' : '') + '">' +
+          '<div><strong style="color:var(--gold);">#' + (i + 1) + '</strong> ' + r.name + '<div style="font-size:10.5px;color:var(--text-muted);">' + r.cups + '</div></div>' +
+          '<div style="font-weight:bold;color:var(--ancient);">' + r.pts + ' очк.</div>' +
+        '</div>';
+    });
+
+    container.innerHTML = html;
+  }
+  async function loadOnlineChallenges(forceRefresh) {
+    const container = document.getElementById('challenges-container');
+    const seasonEl = document.getElementById('chal-season-title');
+
+    if (!navigator.onLine) {
+      seasonEl.textContent = 'Нет подключения к сети';
+      container.innerHTML =
+        '<div class="offline-box">' +
+          '<div style="font-size:36px;">📡</div>' +
+          '<h3 style="color:#ff8787;">Требуется интернет</h3>' +
+          '<p style="font-size:12.5px; color:var(--text-muted);">Древние Епископы пробуждаются только при связи с Внешним Миром. Включи интернет и нажми «Обновить».</p>' +
+        '</div>';
+      return;
+    }
+
+    seasonEl.textContent = 'Пробуждаем Древних Епископов...';
+    container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--ancient);">🔮 Связь со свитками Бездны...</div>';
+
+    try {
+      const url = GH_HOST + GH_PATH + '?t=' + Date.now();
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+
+      const now = Date.now();
+      const daySlot = Math.floor(now / 86400000);
+      const weekSlot = Math.floor((daySlot + 4) / 7);
+      const dObj = new Date(now);
+      const monthSlot = dObj.getUTCFullYear() * 12 + dObj.getUTCMonth();
+      const offset = data.seedOffset || 1;
+
+      const dailyBoss = data.daily || generateAncientBoss('daily', 'Дневной челлендж (24ч)', daySlot, offset);
+      const weeklyBoss = data.weekly || generateAncientBoss('weekly', 'Недельный челлендж (7д)', weekSlot, offset);
+      const monthlyBoss = data.monthly || generateAncientBoss('monthly', 'Месячный челлендж (30д)', monthSlot, offset);
+
+      seasonEl.textContent = (data.season || 'Бесконечная Эпоха') + ' • 100 млрд вариаций';
+      container.innerHTML = '';
+
+      [dailyBoss, weeklyBoss, monthlyBoss].forEach(item => {
+        const isSleeping = sleptAncients.includes(item.id);
+        const cup = getCupInfo(item);
+        const card = document.createElement('div');
+        card.className = 'opp-card ancient-card' + (isSleeping ? ' sleeping' : '');
+
+        const statusHtml = isSleeping
+          ? '<span class="diff-badge" style="border-color:#777; color:#bbb;">💤 В ВЕЧНОЙ СПЯЧКЕ</span>'
+          : '<span class="diff-badge diff-ancient">' + item.diffLabel + '</span>';
+
+        const rewardHtml = isSleeping
+          ? '<span class="cup-pill ' + cup.cls + '">' + cup.icon + ' Получен</span>'
+          : '<span class="cup-pill ' + cup.cls + '">' + cup.icon + ' ' + cup.name + '</span><span class="bet-tag">+' + item.reward + ' 🪙</span>';
+
+        const quoteText = isSleeping ? item.sleepQuote : item.wakeQuote;
+
+        card.innerHTML =
+          '<div class="ancient-top-row">' +
+            '<span class="ancient-period">⏳ ' + item.period + '</span>' +
+            statusHtml +
+          '</div>' +
+          '<div class="ancient-top-row">' +
+            '<div class="opp-left">' +
+              '<div class="opp-avatar" style="border-color:var(--ancient);">' + item.avatar + '</div>' +
+              '<div class="opp-info"><h3>' + item.name + '</h3><p>' + item.title + '</p></div>' +
+            '</div>' +
+            '<div class="opp-meta">' + rewardHtml + '</div>' +
+          '</div>' +
+          '<div class="ancient-quote">' + quoteText + '</div>';
+
+        card.onclick = () => {
+          if (isSleeping) {
+            alert('Этот Древний Епископ уже повержен и впал в вечную спячку!');
+            return;
+          }
+          if (!navigator.onLine) {
+            alert('Интернет пропал! Подключись к сети, чтобы сразиться.');
+            return;
+          }
+          isChallengeMatch = true;
+          startMatch({
+            id: item.id,
+            name: item.name,
+            avatar: item.avatar,
+            title: item.title,
+            skill: item.skill,
+            isMastermind: !!item.isMastermind,
+            bet: item.reward,
+            cupInfo: cup,
+            winQuote: item.winQuote,
+            loseQuote: item.sleepQuote,
+            barks: item.barks
+          });
+        };
+        container.appendChild(card);
+      });
+    } catch (e) {
+      seasonEl.textContent = 'Ошибка пробуждения';
+      container.innerHTML =
+        '<div class="offline-box">' +
+          '<div style="font-size:34px;">⚠️</div>' +
+          '<h3 style="color:#ff8787;">Не удалось прочитать свитки</h3>' +
+          '<p style="font-size:12px; color:var(--text-muted);">Проверь интернет или файл <b>www/challenges.json</b> в репозитории.</p>' +
+        '</div>';
+    }
+  }
+
+  function seededRandom(seed) {
+    let x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+
+  function getPasserbyOpponents() {
+    const slot = Math.floor(Date.now() / THREE_HOURS_MS);
+    const tiers = [
+      { label: 'легко', badge: 'diff-easy', skill: 0.20, isMastermind: false, bet: 15 },
+      { label: 'сложно', badge: 'diff-hard', skill: 0.65, isMastermind: false, bet: 35 },
+      { label: 'супер сложно', badge: 'diff-super', skill: 0.92, isMastermind: false, bet: 70 },
+      { label: 'невыносимо', badge: 'diff-unbearable', skill: 1.0, isMastermind: true, bet: 130 }
+    ];
+    const used = new Set();
+    return tiers.map((tier, idx) => {
+      let nIdx = Math.floor(seededRandom(slot * 17 + idx * 31) * FOLLOWER_NAMES.length);
+      while (used.has(nIdx)) nIdx = (nIdx + 1) % FOLLOWER_NAMES.length;
+      used.add(nIdx);
+      const aIdx = Math.floor(seededRandom(slot * 43 + idx * 19) * FOLLOWER_AVATARS.length);
+      const rawName = FOLLOWER_NAMES[nIdx];
+      return {
+        id: 'passerby_' + slot + '_' + idx,
+        name: rawName + ' (' + tier.label + ')',
+        avatar: FOLLOWER_AVATARS[aIdx],
+        title: 'Странствующий последователь',
+        diffLabel: tier.label.toUpperCase(),
+        diffClass: tier.badge,
+        skill: tier.skill,
+        isMastermind: tier.isMastermind,
+        bet: tier.bet,
+        winQuote: '«Хвала Агнцу! Сегодня кости на стороне ' + rawName + '!»',
+        loseQuote: '«Ты непобедим, о Великий Агнец!»',
+        barks: ['«О Великий Агнец, пощади!»', '«Повезёт ли мне против Создателя Культа?»']
+      };
+    });
+  }
+
+  function formatTimeLeft() {
+    const now = Date.now();
+    const diff = Math.max(0, (Math.floor(now / THREE_HOURS_MS) + 1) * THREE_HOURS_MS - now);
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function selectTab(tabKey) {
+    activeTab = tabKey;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('tab-' + tabKey);
+    if (btn) btn.classList.add('active');
+    if (passerbyTimer) { clearInterval(passerbyTimer); passerbyTimer = null; }
+
+    const sub = document.getElementById('tab-subtitle');
+    let list = [];
+
+    if (tabKey === 'shack') {
+      sub.textContent = 'Завсегдатаи Одинокой Хижины';
+      list = SHACK_OPPONENTS;
+    } else if (tabKey === 'bishops') {
+      sub.textContent = 'Четыре Епископа Древней Веры';
+      list = BISHOP_OPPONENTS;
+    } else if (tabKey === 'boss') {
+      sub.textContent = 'Врата Бездны • Стражи и Бог Смерти';
+      list = BOSS_OPPONENTS;
+    } else if (tabKey === 'woolhaven') {
+      sub.textContent = 'Жители заснеженного Вулхейвена и Богиня Зимы';
+      list = WOOLHAVEN_OPPONENTS;
+    } else if (tabKey === 'passerby') {
+      list = getPasserbyOpponents();
+      const upd = () => { sub.innerHTML = 'Новые последователи через: <strong style="color:var(--gold)">' + formatTimeLeft() + '</strong>'; };
+      upd();
+      passerbyTimer = setInterval(() => {
+        upd();
+        const fresh = getPasserbyOpponents();
+        if (fresh[0].id !== list[0].id) { list = fresh; renderOpponentsList(list); }
+      }, 1000);
+    }
+    renderOpponentsList(list);
+  }
+
+  function renderOpponentsList(list) {
+    const container = document.getElementById('opponents-container');
+    container.innerHTML = '';
+    list.forEach(opp => {
+      const canAfford = coins >= opp.bet;
+      const card = document.createElement('div');
+      card.className = 'opp-card' + (opp.isBoss ? ' boss-card' : '') + (opp.isWool ? ' wool-card' : '');
+      card.style.opacity = canAfford ? '1' : '0.58';
+      card.innerHTML =
+        '<div class="opp-left">' +
+          '<div class="opp-avatar">' + opp.avatar + '</div>' +
+          '<div class="opp-info"><h3>' + opp.name + '</h3><p>' + opp.title + '</p></div>' +
+        '</div>' +
+        '<div class="opp-meta">' +
+          '<span class="diff-badge ' + (opp.diffClass || '') + '">' + opp.diffLabel + '</span>' +
+          '<span class="bet-tag">Ставка: ' + opp.bet + ' 🪙</span>' +
+        '</div>';
+      card.onclick = () => {
+        if (!canAfford) { alert('Недостаточно монет для ставки (' + opp.bet + ' 🪙)!'); return; }
+        if (passerbyTimer) { clearInterval(passerbyTimer); passerbyTimer = null; }
+        isChallengeMatch = false;
+        startMatch(opp);
+      };
+      container.appendChild(card);
+    });
+  }
+
+  function renderShop() {
+    const container = document.getElementById('shop-container');
+    container.innerHTML = '';
+    DICE_SKINS.forEach(skin => {
+      const owned = ownedSkins.includes(skin.id);
+      const equipped = equippedSkin === skin.id;
+      const card = document.createElement('div');
+      card.className = 'skin-card' + (equipped ? ' equipped' : '');
+
+      const prevWrap = document.createElement('div');
+      prevWrap.className = 'skin-preview ' + skin.previewClass;
+      prevWrap.appendChild(createDieElement(5, 1, '', true));
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'skin-name';
+      nameEl.textContent = skin.name;
+
+      const priceEl = document.createElement('div');
+      priceEl.className = 'skin-price';
+      priceEl.textContent = equipped ? '✓ Выбрано' : (owned ? 'Надеть' : skin.price + ' 🪙');
+
+      card.appendChild(prevWrap);
+      card.appendChild(nameEl);
+      card.appendChild(priceEl);
+
+      card.onclick = () => {
+        if (owned) {
+          equippedSkin = skin.id;
+          localStorage.setItem('cotl_equipped_skin', equippedSkin);
+          document.body.className = equippedSkin;
+          renderShop();
+        } else if (coins >= skin.price) {
+          coins -= skin.price;
+          ownedSkins.push(skin.id);
+          equippedSkin = skin.id;
+          localStorage.setItem('cotl_owned_skins', JSON.stringify(ownedSkins));
+          localStorage.setItem('cotl_equipped_skin', equippedSkin);
+          document.body.className = equippedSkin;
+          updateCoinsUI();
+          sfxWin();
+          renderShop();
+        } else {
+          alert('Нужно ' + skin.price + ' 🪙!');
+        }
+      };
+      container.appendChild(card);
+    });
+  }
+
+  function startCrusade() {
+    isChallengeMatch = false;
+    crusadeState = {
+      active: true,
+      hearts: 3,
+      stage: 0,
+      roster: [
+        SHACK_OPPONENTS[0],
+        WOOLHAVEN_OPPONENTS[1],
+        BISHOP_OPPONENTS[1],
+        BOSS_OPPONENTS[0],
+        BOSS_OPPONENTS[1],
+        Math.random() < 0.5 ? BOSS_OPPONENTS[2] : WOOLHAVEN_OPPONENTS[6]
+      ]
+    };
+    startMatch(crusadeState.roster[0]);
+  }
+  function createDieElement(value, countInCol = 1, animClass = '', useSkin = true) {
+    const die = document.createElement('div');
+    die.className = 'die' + (useSkin ? ' die-skin' : '');
+    if (countInCol === 2) die.classList.add('combo-2');
+    if (countInCol >= 3) die.classList.add('combo-3');
+    if (animClass) die.classList.add(animClass);
+
+    const activePips = PIP_MAP[value] || [];
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      if (activePips.includes(i)) cell.className = 'pip';
+      die.appendChild(cell);
+    }
+    return die;
+  }
+
+  function calcColumnScore(col, tarotCard) {
+    if (col.length === 0) return 0;
+    const freq = {};
+    col.forEach(v => freq[v] = (freq[v] || 0) + 1);
+    let sum = 0;
+    for (const [valStr, count] of Object.entries(freq)) {
+      const val = parseInt(valStr, 10);
+      const mult = (count >= 3 && tarotCard && tarotCard.id === 'fleece') ? 4 : count;
+      sum += val * count * mult;
+    }
+    return sum;
+  }
+
+  function calcTotalScore(cols, isPlayer) {
+    const card = isPlayer ? playerTarot : oppTarot;
+    const bonus = isPlayer ? playerBonusScore : oppBonusScore;
+    return cols.reduce((acc, col) => acc + calcColumnScore(col, card), 0) + bonus;
+  }
+
+  function showPopup(wrapperId, text) {
+    const wrap = document.getElementById(wrapperId);
+    const el = document.createElement('div');
+    el.className = 'float-popup';
+    el.textContent = text;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  function triggerOppBark() {
+    if (!currentOpponent.barks || Math.random() > 0.55) return;
+    const gameScreen = document.getElementById('screen-game');
+    const old = gameScreen.querySelector('.bark-bubble');
+    if (old) old.remove();
+    const bubble = document.createElement('div');
+    bubble.className = 'bark-bubble';
+    const phrase = currentOpponent.barks[Math.floor(Math.random() * currentOpponent.barks.length)];
+    bubble.textContent = currentOpponent.name + ': ' + phrase;
+    gameScreen.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 2400);
+  }
+
+  function startMatch(opp) {
+    currentOpponent = opp;
+    playerCols = [[], [], []];
+    oppCols = [[], [], []];
+    isPlayerTurn = true;
+    isBusy = false;
+    playerBonusScore = 0;
+    oppBonusScore = 0;
+    rerollsLeft = 0;
+
+    const tarotStrip = document.getElementById('tarot-arena-strip');
+    if (tarotEnabled || crusadeState.active || isChallengeMatch) {
+      playerTarot = TAROT_CARDS[Math.floor(Math.random() * TAROT_CARDS.length)];
+      oppTarot = TAROT_CARDS[Math.floor(Math.random() * TAROT_CARDS.length)];
+      if (playerTarot.id === 'blessing') playerBonusScore = 6;
+      if (oppTarot.id === 'blessing') oppBonusScore = 6;
+      if (playerTarot.id === 'cheater') rerollsLeft = 1;
+
+      tarotStrip.style.display = 'flex';
+      document.getElementById('pill-player-tarot').textContent = '🔮 ' + playerTarot.name;
+      document.getElementById('pill-player-tarot').title = playerTarot.desc;
+      document.getElementById('pill-opp-tarot').textContent = oppTarot.name + ' 🔮';
+    } else {
+      playerTarot = null;
+      oppTarot = null;
+      tarotStrip.style.display = 'none';
+    }
+
+    const rerollBtn = document.getElementById('btn-reroll');
+    if (rerollsLeft > 0) {
+      rerollBtn.style.display = 'inline-block';
+      rerollBtn.disabled = false;
+      rerollBtn.textContent = '🎲 Переброс (' + rerollsLeft + ')';
+    } else {
+      rerollBtn.style.display = 'none';
+    }
+
+    const pNameEl = document.getElementById('game-player-name');
+    if (crusadeState.active) {
+      pNameEl.textContent = 'Агнец ' + '❤️'.repeat(crusadeState.hearts) + ' (' + (crusadeState.stage + 1) + '/6)';
+    } else {
+      pNameEl.textContent = 'Агнец';
+    }
+
+    document.getElementById('game-opp-avatar').textContent = opp.avatar;
+    document.getElementById('game-opp-name').textContent = opp.name;
+    document.getElementById('final-opp-label').textContent = opp.name;
+    document.getElementById('result-modal').classList.remove('show');
+
+    showScreen('screen-game');
+    renderBoards();
+    nextTurn();
+  }
+
+  function useTarotReroll() {
+    if (!isPlayerTurn || isBusy || rerollsLeft <= 0) return;
+    rerollsLeft--;
+    const btn = document.getElementById('btn-reroll');
+    btn.textContent = '🎲 Переброс (' + rerollsLeft + ')';
+    btn.disabled = true;
+
+    let newVal = rollDieValue();
+    if (newVal === currentDie) newVal = (newVal % 6) + 1;
+    currentDie = newVal;
+    sfxRoll();
+
+    const tray = document.getElementById('active-die-slot');
+    tray.innerHTML = '';
+    tray.appendChild(createDieElement(currentDie, 1, 'anim-roll', true));
+  }
+
+  function restartMatch() {
+    if (isChallengeMatch) {
+      if (sleptAncients.includes(currentOpponent.id)) {
+        document.getElementById('result-modal').classList.remove('show');
+        openChallengesScreen();
+        return;
+      }
+      startMatch(currentOpponent);
+      return;
+    }
+    if (crusadeState.active) {
+      if (crusadeState.hearts <= 0 || crusadeState.stage >= crusadeState.roster.length) {
+        startCrusade();
+      } else {
+        startMatch(crusadeState.roster[crusadeState.stage]);
+      }
+      return;
+    }
+    if (coins < currentOpponent.bet) { closeModalToShack(); return; }
+    startMatch(currentOpponent);
+  }
+
+  function closeModalToShack() {
+    document.getElementById('result-modal').classList.remove('show');
+    if (isChallengeMatch) {
+      isChallengeMatch = false;
+      openChallengesScreen();
+    } else {
+      showScreen('screen-shack');
+    }
+  }
+
+  function quitMatch() {
+    if (confirm('Выйти из текущей партии?')) {
+      crusadeState.active = false;
+      if (isChallengeMatch) {
+        isChallengeMatch = false;
+        openChallengesScreen();
+      } else {
+        showScreen('screen-shack');
+      }
+    }
+  }
+
+  function rollDieValue() { return Math.floor(Math.random() * 6) + 1; }
+
+  function nextTurn() {
+    if (isBoardFull(playerCols) || isBoardFull(oppCols)) { finishMatch(); return; }
+
+    currentDie = rollDieValue();
+    sfxRoll();
+
+    const tray = document.getElementById('active-die-slot');
+    tray.innerHTML = '';
+    tray.style.width = '100%';
+    tray.style.height = '100%';
+    tray.style.display = 'flex';
+    tray.style.alignItems = 'center';
+    tray.style.justifyContent = 'center';
+    tray.appendChild(createDieElement(currentDie, 1, 'anim-roll', isPlayerTurn));
+
+    const stripPlayer = document.getElementById('strip-player');
+    const stripOpp = document.getElementById('strip-opp');
+    const banner = document.getElementById('turn-banner');
+
+    if (isPlayerTurn) {
+      stripPlayer.classList.add('active-turn');
+      stripOpp.classList.remove('active-turn');
+      document.getElementById('game-player-status').textContent = playerTarot ? 'Таро: ' + playerTarot.name : 'Выбери столбец';
+      document.getElementById('game-opp-status').textContent = 'Ждёт хода';
+      banner.textContent = 'Твой ход';
+      isBusy = false;
+      renderBoards();
+    } else {
+      stripOpp.classList.add('active-turn');
+      stripPlayer.classList.remove('active-turn');
+      document.getElementById('game-opp-status').textContent = 'Думает...';
+      document.getElementById('game-player-status').textContent = 'Ожидание';
+      banner.textContent = 'Ход: ' + currentOpponent.name;
+      isBusy = true;
+      renderBoards();
+      setTimeout(performAITurn, 800);
+    }
+  }
+
+  function isBoardFull(cols) { return cols.every(c => c.length >= 3); }
+
+  function handlePlayerColumnClick(colIdx) {
+    if (!isPlayerTurn || isBusy || playerCols[colIdx].length >= 3) return;
+    isBusy = true;
+    placeDie(true, colIdx, currentDie);
+  }
+
+  function placeDie(forPlayer, colIdx, value) {
+    const myCols = forPlayer ? playerCols : oppCols;
+    const enemyCols = forPlayer ? oppCols : playerCols;
+    const myTarot = forPlayer ? playerTarot : oppTarot;
+    const enemyTarot = forPlayer ? oppTarot : playerTarot;
+
+    myCols[colIdx].push(value);
+    sfxPlace();
+
+    const matchingEnemy = enemyCols[colIdx].filter(v => v === value);
+    renderBoards(forPlayer ? colIdx : -1, !forPlayer ? colIdx : -1);
+
+    if (matchingEnemy.length > 0) {
+      setTimeout(() => {
+        sfxSmash();
+        const enemyWrapId = forPlayer ? 'opp-board-wrap' : 'player-board-wrap';
+        const enemyWrap = document.getElementById(enemyWrapId);
+        enemyWrap.classList.remove('anim-shake');
+        void enemyWrap.offsetWidth;
+        enemyWrap.classList.add('anim-shake');
+
+        const oldColScore = calcColumnScore(enemyCols[colIdx], enemyTarot);
+        let destroyedCount = matchingEnemy.length;
+
+        if (value === 1 && myTarot && myTarot.id === 'snake') {
+          destroyedCount = enemyCols[colIdx].length;
+          enemyCols[colIdx] = [];
+        } else {
+          enemyCols[colIdx] = enemyCols[colIdx].filter(v => v !== value);
+        }
+
+        const newColScore = calcColumnScore(enemyCols[colIdx], enemyTarot);
+        const lostPts = Math.max(value, oldColScore - newColScore);
+        showPopup(enemyWrapId, '-' + lostPts + '!');
+
+        if (myTarot && myTarot.id === 'bloodlust') {
+          if (forPlayer) playerBonusScore += destroyedCount * 4;
+          else oppBonusScore += destroyedCount * 4;
+        }
+
+        if (forPlayer) triggerOppBark();
+        renderBoards();
+
+        setTimeout(() => { isPlayerTurn = !isPlayerTurn; nextTurn(); }, 380);
+      }, 280);
+    } else {
+      setTimeout(() => { isPlayerTurn = !isPlayerTurn; nextTurn(); }, 350);
+    }
+  }
+
+  function performAITurn() {
+    const validCols = [0, 1, 2].filter(i => oppCols[i].length < 3);
+    if (validCols.length === 0) return;
+
+    let chosenCol = validCols[Math.floor(Math.random() * validCols.length)];
+
+    if (Math.random() < currentOpponent.skill) {
+      let bestScore = -9999;
+      validCols.forEach(c => {
+        const simOpp = oppCols.map(arr => [...arr]);
+        const simPlayer = playerCols.map(arr => [...arr]);
+
+        simOpp[c].push(currentDie);
+        const smashed = simPlayer[c].filter(v => v === currentDie);
+        const lostPlayerPoints = calcColumnScore(simPlayer[c], playerTarot) - calcColumnScore(simPlayer[c].filter(v => v !== currentDie), playerTarot);
+        const gainedOppPoints = calcColumnScore(simOpp[c], oppTarot) - calcColumnScore(oppCols[c], oppTarot);
+
+        let heuristic = gainedOppPoints + lostPlayerPoints * 1.3 + (smashed.length * 4);
+
+        if (currentOpponent.isMastermind) {
+          const playerFreeSlots = 3 - simPlayer[c].length;
+          const oppMatches = simOpp[c].filter(v => v === currentDie).length;
+          if (oppMatches >= 2 && playerFreeSlots >= 2 && smashed.length === 0) heuristic -= 3.5;
+
+          const totalOppAfter = calcTotalScore(simOpp, false);
+          const totalPlayerAfter = calcTotalScore(simPlayer.map((col, idx) => idx === c ? col.filter(v => v !== currentDie) : col), true);
+          if (isBoardFull(simOpp) && totalOppAfter > totalPlayerAfter) heuristic += 60;
+        }
+
+        if (heuristic > bestScore) { bestScore = heuristic; chosenCol = c; }
+      });
+    }
+    placeDie(false, chosenCol, currentDie);
+  }
+
+  function renderBoards(justPlacedPlayerCol = -1, justPlacedOppCol = -1) {
+    renderSingleBoard('board-opp', 'col-scores-opp', oppCols, false, justPlacedOppCol);
+    renderSingleBoard('board-player', 'col-scores-player', playerCols, true, justPlacedPlayerCol);
+
+    document.getElementById('score-opp-total').textContent = calcTotalScore(oppCols, false);
+    document.getElementById('score-player-total').textContent = calcTotalScore(playerCols, true);
+  }
+
+  function renderSingleBoard(boardId, scoresId, cols, isPlayer, highlightCol) {
+    const boardEl = document.getElementById(boardId);
+    const scoresEl = document.getElementById(scoresId);
+    boardEl.innerHTML = '';
+    scoresEl.innerHTML = '';
+
+    const card = isPlayer ? playerTarot : oppTarot;
+
+    for (let c = 0; c < 3; c++) {
+      const colData = cols[c];
+      const colScore = calcColumnScore(colData, card);
+
+      const scoreDiv = document.createElement('div');
+      scoreDiv.className = 'col-score-val';
+      if (colScore > 0) scoreDiv.classList.add('has-points');
+      const rawSum = colData.reduce((a, b) => a + b, 0);
+      if (colScore > rawSum) scoreDiv.classList.add('boosted');
+      scoreDiv.textContent = colScore;
+      scoresEl.appendChild(scoreDiv);
+
+      const freq = {};
+      colData.forEach(v => freq[v] = (freq[v] || 0) + 1);
+
+      const colDiv = document.createElement('div');
+      colDiv.className = 'board-col';
+      if (isPlayer && isPlayerTurn && !isBusy && colData.length < 3) {
+        colDiv.classList.add('selectable');
+        colDiv.onclick = () => handlePlayerColumnClick(c);
+      }
+
+      for (let r = 0; r < 3; r++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const dataIdx = isPlayer ? r : (2 - r);
+        const val = colData[dataIdx];
+
+        if (val !== undefined) {
+          const isNew = (c === highlightCol && dataIdx === colData.length - 1);
+          cell.appendChild(createDieElement(val, freq[val], isNew ? 'anim-place' : '', isPlayer));
+        }
+        colDiv.appendChild(cell);
+      }
+      boardEl.appendChild(colDiv);
+    }
+  }
+
+  function finishMatch() {
+    const pScore = calcTotalScore(playerCols, true);
+    const oScore = calcTotalScore(oppCols, false);
+    const bet = currentOpponent.bet;
+
+    const modalTitle = document.getElementById('modal-title');
+    const modalQuote = document.getElementById('modal-quote');
+    const modalReward = document.getElementById('modal-reward');
+    const nextBtn = document.getElementById('btn-modal-next');
+
+    document.getElementById('final-player-score').textContent = pScore;
+    document.getElementById('final-opp-score').textContent = oScore;
+
+    if (isChallengeMatch) {
+      if (pScore > oScore) {
+        coins += bet;
+        if (!sleptAncients.includes(currentOpponent.id)) {
+          sleptAncients.push(currentOpponent.id);
+          localStorage.setItem('cotl_slept_ancients', JSON.stringify(sleptAncients));
+        }
+        const cup = currentOpponent.cupInfo || { type: 'gold', name: 'Костяной золотой кубок', icon: '🏆' };
+        boneCups[cup.type] = (boneCups[cup.type] || 0) + 1;
+        localStorage.setItem('cotl_bone_cups', JSON.stringify(boneCups));
+
+        modalTitle.textContent = 'Древний повержен!';
+        modalTitle.style.color = '#b197fc';
+        modalQuote.textContent = currentOpponent.loseQuote + ' (💤 Впал в вечную спячку)';
+        modalReward.innerHTML = cup.icon + ' Получен: ' + cup.name + '<br>Награда Бездны: +' + bet + ' 🪙';
+        nextBtn.textContent = 'К свитками Челленджей';
+        sfxWin();
+      } else {
+        modalTitle.textContent = pScore === oScore ? 'Ничья!' : 'Древний устоял';
+        modalTitle.style.color = '#ff6b6b';
+        modalQuote.textContent = currentOpponent.winQuote;
+        modalReward.textContent = 'Епископ всё ещё бодрствует (0 🪙)';
+        nextBtn.textContent = 'Попробовать снова';
+        sfxLose();
+      }
+    } else if (crusadeState.active) {
+      if (pScore >= oScore) {
+        crusadeState.stage++;
+        sfxWin();
+        if (crusadeState.stage >= crusadeState.roster.length) {
+          coins += 250;
+          modalTitle.textContent = 'Поход пройден!';
+          modalTitle.style.color = '#e6b85c';
+          modalQuote.textContent = '«Все боги и жители Вулхейвена склонились перед Агнцем!»';
+          modalReward.textContent = 'Награда за Поход: +250 🪙';
+          nextBtn.textContent = 'Новый Поход';
+        } else {
+          coins += 25;
+          modalTitle.textContent = 'Этап ' + crusadeState.stage + '/6 пройден!';
+          modalTitle.style.color = '#e6b85c';
+          modalQuote.textContent = currentOpponent.loseQuote;
+          modalReward.textContent = 'Сердца: ' + '❤️'.repeat(crusadeState.hearts) + ' • Бонус: +25 🪙';
+          nextBtn.textContent = 'Следующий бой →';
+        }
+      } else {
+        crusadeState.hearts--;
+        sfxLose();
+        if (crusadeState.hearts <= 0) {
+          modalTitle.textContent = 'Поход провален';
+          modalTitle.style.color = '#ff6b6b';
+          modalQuote.textContent = currentOpponent.winQuote;
+          modalReward.textContent = 'Все сердца потеряны 💔';
+          nextBtn.textContent = 'Начать Поход заново';
+        } else {
+          modalTitle.textContent = 'Потеряно сердце 💔';
+          modalTitle.style.color = '#ff6b6b';
+          modalQuote.textContent = currentOpponent.winQuote;
+          modalReward.textContent = 'Осталось сердец: ' + '❤️'.repeat(crusadeState.hearts);
+          nextBtn.textContent = 'Взять реванш';
+        }
+      }
+    } else {
+      nextBtn.textContent = 'Сыграть ещё';
+      if (pScore > oScore) {
+        coins += bet;
+        modalTitle.textContent = 'Победа!';
+        modalTitle.style.color = '#e6b85c';
+        modalQuote.textContent = currentOpponent.loseQuote;
+        modalReward.textContent = 'Выигрыш: +' + bet + ' 🪙';
+        sfxWin();
+      } else if (pScore < oScore) {
+        coins = Math.max(0, coins - bet);
+        modalTitle.textContent = 'Поражение';
+        modalTitle.style.color = '#ff6b6b';
+        modalQuote.textContent = currentOpponent.winQuote;
+        modalReward.textContent = 'Проигрыш: -' + bet + ' 🪙';
+        sfxLose();
+      } else {
+        modalTitle.textContent = 'Ничья!';
+        modalTitle.style.color = '#f5efe6';
+        modalQuote.textContent = '«Редкий исход за столом костей...»';
+        modalReward.textContent = 'Монеты остались при тебе (0 🪙)';
+      }
+    }
+
+    updateCoinsUI();
+    document.getElementById('result-modal').classList.add('show');
+  }
+
+  updateCoinsUI();
+</script>
+</body>
+</html>
