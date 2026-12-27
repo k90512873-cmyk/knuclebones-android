@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Кости — Cult of the Lamb</title>
+<style>
+  :root {
+    --bg-dark: #120b0c;
+    --bg-wood: #221416;
+    --bg-panel: #2d1a1d;
+    --gold: #e6b85c;
+    --gold-glow: rgba(230, 184, 92, 0.45);
+    --crimson: #c92a2a;
+    --crimson-bright: #ff4d4d;
+    --bone: #f4ebd9;
+    --bone-shadow: #c7b89d;
+    --ink: #1c1311;
+    --text-main: #f5efe6;
+    --text-muted: #a6958d;
+    --combo-2: #51cf66;
+    --combo-3: #ff922b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    max-height: 920px;
+    background: radial-gradient(circle at 50% 35%, #2b181a 0%, #140b0c 85%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9);
+  }
+
+  #app::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(230, 184, 92, 0.22);
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.97);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    z-index: 10;
+  }
+
+  .coin-badge {
+    background: rgba(20, 11, 12, 0.85);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    color: var(--gold);
+    font-size: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+
+  .icon-btn {
+    background: var(--bg-panel);
+    border: 1.5px solid rgba(230, 184, 92, 0.4);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.2s;
+  }
+  .icon-btn:active { transform: scale(0.93); }
+
+  .menu-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 2vh;
+  }
+
+  .emblem {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3d1e22 0%, #1a0d0f 75%);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(201, 42, 42, 0.35), inset 0 0 15px rgba(230, 184, 92, 0.25);
+    margin-bottom: 18px;
+    animation: floatEmblem 3.5s ease-in-out infinite;
+  }
+
+  @keyframes floatEmblem {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
+
+  .title-main {
+    font-size: 38px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.9), 0 0 20px var(--gold-glow);
+    margin-bottom: 6px;
+  }
+
+  .title-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .menu-buttons {
+    width: 100%;
+    max-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 6vh;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #1a0d0f;
+    background: linear-gradient(180deg, #f3cd7a 0%, #c99438 100%);
+    border: 2px solid #fff2cc;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(201, 148, 56, 0.35);
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+  }
+
+  .btn-primary:active {
+    transform: scale(0.95);
+    filter: brightness(0.92);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-main);
+    background: linear-gradient(180deg, #3b2024 0%, #231214 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .btn-secondary:active { transform: scale(0.95); }
+
+  .shack-header {
+    text-align: center;
+    margin: 4px 0 8px;
+  }
+  .shack-header h2 {
+    color: var(--gold);
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+  .shack-header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  .opponents-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 4px 2px;
+    flex: 1;
+  }
+
+  .opp-card {
+    background: linear-gradient(135deg, #2e1a1d 0%, #1d1012 100%);
+    border: 1.5px solid rgba(230, 184, 92, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .opp-card:active {
+    transform: scale(0.97);
+    border-color: var(--gold);
+    box-shadow: 0 0 15px var(--gold-glow);
+  }
+
+  .opp-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .opp-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #140a0b;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .opp-info h3 {
+    font-size: 17px;
+    color: var(--text-main);
+    margin-bottom: 3px;
+  }
+
+  .opp-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .opp-meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .diff-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(201, 42, 42, 0.25);
+    border: 1px solid var(--crimson);
+    color: #ff8787;
+  }
+
+  .bet-tag {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: bold;
+  }
+  .rules-box {
+    width: 100%;
+    flex: 1;
+    background: rgba(26, 14, 16, 0.85);
+    border: 1px solid rgba(230, 184, 92, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-y: auto;
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .rule-item h4 {
+    color: var(--gold);
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .rule-formula {
+    background: rgba(0,0,0,0.4);
+    border-left: 3px solid var(--gold);
+    padding: 6px 10px;
+    margin-top: 6px;
+    font-size: 13px;
+    color: #ffd88a;
+  }
+
+  #screen-game {
+    padding: 12px 14px;
+    justify-content: space-between;
+  }
+
+  .player-strip {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(22, 12, 14, 0.8);
+    border: 1px solid rgba(230, 184, 92, 0.25);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+
+  .player-strip.active-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(230, 184, 92, 0.28);
+  }
+
+  .p-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .p-avatar-sm {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #12090a;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .p-name {
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .p-status {
+    font-size: 11px;
+    color: var(--gold);
+  }
+
+  .total-score {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--gold);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  }
+
+  .board-wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .col-scores {
+    width: 100%;
+    max-width: 290px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+
+  .col-score-val {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--text-muted);
+    background: rgba(0,0,0,0.35);
+    border-radius: 6px;
+    padding: 2px 0;
+    transition: color 0.2s, transform 0.2s;
+  }
+  .col-score-val.has-points { color: var(--text-main); }
+  .col-score-val.boosted { color: var(--gold); transform: scale(1.06); }
+
+  .board-grid {
+    width: 100%;
+    max-width: 290px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: rgba(15, 8, 9, 0.7);
+    padding: 8px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(230, 184, 92, 0.22);
+  }
+
+  .board-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 8px;
+    padding: 3px;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .board-col.selectable {
+    cursor: pointer;
+    background: rgba(230, 184, 92, 0.08);
+    box-shadow: inset 0 0 0 1.5px rgba(230, 184, 92, 0.45);
+  }
+
+  .board-col.selectable:active {
+    background: rgba(230, 184, 92, 0.22);
+    transform: scale(0.98);
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: rgba(36, 20, 22, 0.65);
+    border: 1px dashed rgba(230, 184, 92, 0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .center-arena {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px;
+    min-height: 76px;
+  }
+
+  .turn-banner {
+    font-size: 14px;
+    color: var(--gold);
+    font-weight: bold;
+    max-width: 120px;
+    line-height: 1.25;
+  }
+
+  .dice-tray {
+    width: 68px;
+    height: 68px;
+    border-radius: 14px;
+    background: radial-gradient(circle, #381e21 0%, #1b0e10 100%);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(230, 184, 92, 0.25);
+    position: relative;
+  }
+
+  .die {
+    width: 82%;
+    height: 82%;
+    background: linear-gradient(145deg, #fbf4e6 0%, #dfd1b8 100%);
+    border-radius: 10px;
+    box-shadow: 0 4px 0 #9e8d72, 0 6px 10px rgba(0,0,0,0.6);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 14%;
+    gap: 2px;
+    position: relative;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+  }
+
+  .die.combo-2 {
+    background: linear-gradient(145deg, #fff3bf 0%, #ffd43b 100%);
+    box-shadow: 0 4px 0 #b8860b, 0 0 12px rgba(255, 212, 59, 0.65);
+  }
+
+  .die.combo-3 {
+    background: linear-gradient(145deg, #ffc9c9 0%, #ff6b6b 100%);
+    box-shadow: 0 4px 0 #a61e1e, 0 0 16px rgba(255, 77, 77, 0.8);
+  }
+
+  .pip {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--ink);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.5);
+  }
+  .die.combo-3 .pip { background-color: #2b0909; }
+
+  @keyframes dieRoll3D {
+    0% { transform: scale(0.4) rotate(-180deg); opacity: 0.3; }
+    50% { transform: scale(1.18) rotate(25deg); opacity: 1; }
+    75% { transform: scale(0.95) rotate(-10deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  @keyframes diePlacePop {
+    0% { transform: scale(1.35) translateY(-10px); }
+    65% { transform: scale(0.92) translateY(2px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  @keyframes dieSmash {
+    0% { transform: scale(1); filter: brightness(1); }
+    30% { transform: scale(1.25) rotate(12deg); background: #ff4d4d; filter: brightness(1.5); }
+    100% { transform: scale(0) rotate(-45deg); opacity: 0; }
+  }
+
+  @keyframes boardShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px) rotate(-1deg); }
+    40% { transform: translateX(6px) rotate(1deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .anim-roll { animation: dieRoll3D 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .anim-place { animation: diePlacePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+  .anim-smash { animation: dieSmash 0.4s ease-in forwards; }
+  .anim-shake { animation: boardShake 0.35s ease-in-out; }
+
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 5, 6, 0.88);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: radial-gradient(circle at top, #361d21 0%, #1c0e10 100%);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.9);
+  }
+
+  .modal-title {
+    font-size: 28px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .modal-scores {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 14px 0;
+  }
+
+  .m-score-block span {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .m-score-block strong {
+    font-size: 24px;
+    color: var(--text-main);
+  }
+
+  .modal-reward {
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 18px;
+    font-weight: bold;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <section id="screen-menu" class="screen active">
+    <div class="top-bar">
+      <div class="coin-badge">🪙 <span id="menu-coins">50</span></div>
+      <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊 Звук</button>
+    </div>
+
+    <div class="menu-hero">
+      <div class="emblem">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <rect x="10" y="10" width="44" height="44" rx="10" fill="#f4ebd9" stroke="#e6b85c" stroke-width="3"/>
+          <circle cx="22" cy="22" r="4.5" fill="#c92a2a"/>
+          <circle cx="42" cy="22" r="4.5" fill="#1c1311"/>
+          <circle cx="32" cy="32" r="5" fill="#c92a2a"/>
+          <circle cx="22" cy="42" r="4.5" fill="#1c1311"/>
+          <circle cx="42" cy="42" r="4.5" fill="#c92a2a"/>
+        </svg>
+      </div>
+      <h1 class="title-main">Кости</h1>
+      <p class="title-sub">Одинокая Хижина • Культ Агнца</p>
+    </div>
+
+    <div class="menu-buttons">
+      <button class="btn-primary" onclick="showScreen('screen-shack')">Играть</button>
+      <button class="btn-secondary" onclick="showScreen('screen-rules')">Правила</button>
+    </div>
+  </section>
+
+  <section id="screen-shack" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="shack-coins">50</span></div>
+    </div>
+
+    <div class="shack-header">
+      <h2>Одинокая Хижина</h2>
+      <p>Выбери соперника для партии в кости</p>
+    </div>
+
+    <div class="opponents-list" id="opponents-container"></div>
+
+    <div style="height: 6px;"></div>
+  </section>
+
+  <section id="screen-rules" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Назад</button>
+      <span style="color: var(--gold); font-weight: bold;">Свод правил</span>
+    </div>
+
+    <div class="rules-box">
+      <div class="rule-item">
+        <h4>1. Цель игры</h4>
+        <p>У каждого игрока есть поле <strong>3×3</strong>. По очереди бросайте кость и ставьте её в любой свободный столбец. Игра заканчивается, когда один из игроков полностью заполнит все 9 ячеек своего поля. Побеждает тот, у кого больше очков.</p>
+      </div>
+      <div class="rule-item">
+        <h4>2. Комбо и умножение очков</h4>
+        <p>Если в <strong>одном столбце</strong> стоят одинаковые кости, их значения складываются и умножаются на количество совпадений:</p>
+        <div class="rule-formula">
+          • Две четвёрки (4 + 4) × 2 = <strong>16 очков</strong><br>
+          • Три шестёрки (6 + 6 + 6) × 3 = <strong>54 очка</strong>
+        </div>
+      </div>
+      <div class="rule-item">
+        <h4>3. Уничтожение костей врага</h4>
+        <p>Когда вы ставите кость в столбец, все кости <strong>с таким же номиналом</strong> в противоположном столбце соперника уничтожаются!</p>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="max-width: 280px;" onclick="showScreen('screen-shack')">К столу</button>
+  </section>
+
+  <section id="screen-game" class="screen">
+    <div class="player-strip" id="strip-opp">
+      <div class="p-identity">
+        <div class="p-avatar-sm" id="game-opp-avatar">🐀</div>
+        <div>
+          <div class="p-name" id="game-opp-name">Ратау</div>
+          <div class="p-status" id="game-opp-status">Ожидает...</div>
+        </div>
+      </div>
+      <div class="total-score" id="score-opp-total">0</div>
+    </div>
+
+    <div class="board-wrapper" id="opp-board-wrap">
+      <div class="board-grid" id="board-opp"></div>
+      <div class="col-scores" id="col-scores-opp">
+        <div class="col-score-val">0</div>
+        <div class="col-score-val">0</div>
+        <div class="col-score-val">0</div>
+      </div>
+    </div>
+
+    <div class="center-arena">
+      <button class="icon-btn" onclick="quitMatch()">✕ Выйти</button>
+      <div class="dice-tray">
+        <div id="active-die-slot"></div>
+      </div>
+      <div class="turn-banner" id="turn-banner">Твой ход</div>
+    </div>
+
+    <div class="board-wrapper" id="player-board-wrap">
+      <div class="col-scores" id="col-scores-player">
+        <div class="col-score-val">0</div>
+        <div class="col-score-val">0</div>
+        <div class="col-score-val">0</div>
+      </div>
+      <div class="board-grid" id="board-player"></div>
+    </div>
+
+    <div class="player-strip" id="strip-player">
+      <div class="p-identity">
+        <div class="p-avatar-sm">🐑</div>
+        <div>
+          <div class="p-name">Агнец</div>
+          <div class="p-status" id="game-player-status">Выбери столбец</div>
+        </div>
+      </div>
+      <div class="total-score" id="score-player-total">0</div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Победа!</h2>
+      <p id="modal-quote" style="font-size: 13px; color: var(--text-muted); font-style: italic;"></p>
+      <div class="modal-scores">
+        <div class="m-score-block">
+          <span>Агнец</span>
+          <strong id="final-player-score">0</strong>
+        </div>
+        <div class="m-score-block">
+          <span id="final-opp-label">Ратау</span>
+          <strong id="final-opp-score">0</strong>
+        </div>
+      </div>
+      <div class="modal-reward" id="modal-reward">+10 🪙</div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="restartMatch()">Сыграть ещё</button>
+        <button class="btn-secondary" onclick="closeModalToShack()">Сменить соперника</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const OPPONENTS = [
+    {
+      id: 'ratau',
+      name: 'Ратау',
+      avatar: '🐀',
+      title: 'Бывший носитель короны',
+      diffLabel: 'Новичок',
+      skill: 0.15,
+      bet: 10,
+      winQuote: '«Ха! Старый крыс ещё помнит пару трюков!»',
+      loseQuote: '«Отличная партия, мой юный друг. Ты быстро учишься.»'
+    },
+    {
+      id: 'flinky',
+      name: 'Флинки',
+      avatar: '🦊',
+      title: 'Хитрый завсегдатай хижины',
+      diffLabel: 'Опытный',
+      skill: 0.40,
+      bet: 15,
+      winQuote: '«Твои кости слишком предсказуемы, Агнец!»',
+      loseQuote: '«Хмф... Тебе просто повезло с бросками.»'
+    },
+    {
+      id: 'klunko',
+      name: 'Клунко и Боп',
+      avatar: '🦉',
+      title: 'Неразлучный дуэт',
+      diffLabel: 'Мастер',
+      skill: 0.68,
+      bet: 25,
+      winQuote: '«Мы вдвоём думаем быстрее тебя!»',
+      loseQuote: '«Боп говорит, что ты сжульничал... но мы признаём поражение.»'
+    },
+    {
+      id: 'shrumy',
+      name: 'Шруми',
+      avatar: '🍄',
+      title: 'Грибной гроссмейстер',
+      diffLabel: 'Легенда',
+      skill: 0.94,
+      bet: 50,
+      winQuote: '«Споры предсказали твой проигрыш с первого хода.»',
+      loseQuote: '«Невероятно... Ты превзошёл даже великий мицелий!»'
+    }
+  ];
+
+  const PIP_MAP = {
+    1: [4],
+    2: [2, 6],
+    3: [2, 4, 6],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  let coins = parseInt(localStorage.getItem('cotl_knuckle_coins') || '50', 10);
+  let soundEnabled = true;
+  let currentOpponent = OPPONENTS[0];
+  let playerCols = [[], [], []];
+  let oppCols = [[], [], []];
+  let currentDie = null;
+  let isPlayerTurn = true;
+  let isBusy = false;
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function playTone(freq, type, duration, vol = 0.12) {
+    if (!soundEnabled) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sfxRoll() {
+    playTone(260, 'triangle', 0.08, 0.14);
+    setTimeout(() => playTone(340, 'triangle', 0.09, 0.12), 60);
+  }
+  function sfxPlace() {
+    playTone(180, 'sine', 0.12, 0.18);
+    if (navigator.vibrate) navigator.vibrate(18);
+  }
+  function sfxSmash() {
+    playTone(110, 'sawtooth', 0.25, 0.2);
+    setTimeout(() => playTone(75, 'square', 0.22, 0.18), 70);
+    if (navigator.vibrate) navigator.vibrate([35, 30, 50]);
+  }
+  function sfxWin() {
+    [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.25, 0.15), i * 110));
+  }
+  function sfxLose() {
+    [330, 293, 246, 196].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.28, 0.12), i * 130));
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+  }
+
+  function updateCoinsUI() {
+    if (coins < 10) coins = 10;
+    localStorage.setItem('cotl_knuckle_coins', coins.toString());
+    document.getElementById('menu-coins').textContent = coins;
+    document.getElementById('shack-coins').textContent = coins;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'screen-shack') renderOpponents();
+  }
+
+  function renderOpponents() {
+    const container = document.getElementById('opponents-container');
+    container.innerHTML = '';
+    OPPONENTS.forEach(opp => {
+      const canAfford = coins >= opp.bet;
+      const card = document.createElement('div');
+      card.className = 'opp-card';
+      card.style.opacity = canAfford ? '1' : '0.55';
+      card.innerHTML = `
+        <div class="opp-left">
+          <div class="opp-avatar">${opp.avatar}</div>
+          <div class="opp-info">
+            <h3>${opp.name}</h3>
+            <p>${opp.title}</p>
+          </div>
+        </div>
+        <div class="opp-meta">
+          <span class="diff-badge">${opp.diffLabel}</span>
+          <span class="bet-tag">Ставка: ${opp.bet} 🪙</span>
+        </div>
+      `;
+      card.onclick = () => {
+        if (!canAfford) {
+          alert(`Недостаточно монет для ставки (${opp.bet} 🪙)!`);
+          return;
+        }
+        startMatch(opp);
+      };
+      container.appendChild(card);
+    });
+  }
+
+  function createDieElement(value, countInCol = 1, animClass = '') {
+    const die = document.createElement('div');
+    die.className = 'die';
+    if (countInCol === 2) die.classList.add('combo-2');
+    if (countInCol >= 3) die.classList.add('combo-3');
+    if (animClass) die.classList.add(animClass);
+
+    const activePips = PIP_MAP[value] || [];
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      if (activePips.includes(i)) cell.className = 'pip';
+      die.appendChild(cell);
+    }
+    return die;
+  }
+
+  function calcColumnScore(col) {
+    if (col.length === 0) return 0;
+    const freq = {};
+    col.forEach(v => freq[v] = (freq[v] || 0) + 1);
+    let sum = 0;
+    for (const [valStr, count] of Object.entries(freq)) {
+      sum += parseInt(valStr, 10) * count * count;
+    }
+    return sum;
+  }
+
+  function calcTotalScore(cols) {
+    return cols.reduce((acc, col) => acc + calcColumnScore(col), 0);
+  }
+
+  function startMatch(opp) {
+    currentOpponent = opp;
+    playerCols = [[], [], []];
+    oppCols = [[], [], []];
+    isPlayerTurn = true;
+    isBusy = false;
+
+    document.getElementById('game-opp-avatar').textContent = opp.avatar;
+    document.getElementById('game-opp-name').textContent = opp.name;
+    document.getElementById('final-opp-label').textContent = opp.name;
+    document.getElementById('result-modal').classList.remove('show');
+
+    showScreen('screen-game');
+    renderBoards();
+    nextTurn();
+  }
+
+  function restartMatch() {
+    if (coins < currentOpponent.bet) {
+      closeModalToShack();
+      return;
+    }
+    startMatch(currentOpponent);
+  }
+
+  function closeModalToShack() {
+    document.getElementById('result-modal').classList.remove('show');
+    showScreen('screen-shack');
+  }
+
+  function quitMatch() {
+    if (confirm('Сдаться и выйти в Одинокую Хижину?')) {
+      showScreen('screen-shack');
+    }
+  }
+
+  function rollDieValue() {
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
+  function nextTurn() {
+    if (isBoardFull(playerCols) || isBoardFull(oppCols)) {
+      finishMatch();
+      return;
+    }
+
+    currentDie = rollDieValue();
+    sfxRoll();
+
+    const tray = document.getElementById('active-die-slot');
+    tray.innerHTML = '';
+    tray.style.width = '100%';
+    tray.style.height = '100%';
+    tray.style.display = 'flex';
+    tray.style.alignItems = 'center';
+    tray.style.justifyContent = 'center';
+    tray.appendChild(createDieElement(currentDie, 1, 'anim-roll'));
+
+    const stripPlayer = document.getElementById('strip-player');
+    const stripOpp = document.getElementById('strip-opp');
+    const banner = document.getElementById('turn-banner');
+
+    if (isPlayerTurn) {
+      stripPlayer.classList.add('active-turn');
+      stripOpp.classList.remove('active-turn');
+      document.getElementById('game-player-status').textContent = 'Выбери столбец';
+      document.getElementById('game-opp-status').textContent = 'Ждёт хода';
+      banner.textContent = 'Твой ход';
+      isBusy = false;
+      renderBoards();
+    } else {
+      stripOpp.classList.add('active-turn');
+      stripPlayer.classList.remove('active-turn');
+      document.getElementById('game-opp-status').textContent = 'Думает...';
+      document.getElementById('game-player-status').textContent = 'Ожидание';
+      banner.textContent = `Ход: ${currentOpponent.name}`;
+      isBusy = true;
+      renderBoards();
+      setTimeout(performAITurn, 850);
+    }
+  }
+
+  function isBoardFull(cols) {
+    return cols.every(c => c.length >= 3);
+  }
+
+  function handlePlayerColumnClick(colIdx) {
+    if (!isPlayerTurn || isBusy) return;
+    if (playerCols[colIdx].length >= 3) return;
+    isBusy = true;
+    placeDie(true, colIdx, currentDie);
+  }
+
+  function placeDie(forPlayer, colIdx, value) {
+    const myCols = forPlayer ? playerCols : oppCols;
+    const enemyCols = forPlayer ? oppCols : playerCols;
+
+    myCols[colIdx].push(value);
+    sfxPlace();
+
+    const destroyedCount = enemyCols[colIdx].filter(v => v === value).length;
+
+    renderBoards(forPlayer ? colIdx : -1, !forPlayer ? colIdx : -1);
+
+    if (destroyedCount > 0) {
+      setTimeout(() => {
+        sfxSmash();
+        const enemyWrap = document.getElementById(forPlayer ? 'opp-board-wrap' : 'player-board-wrap');
+        enemyWrap.classList.remove('anim-shake');
+        void enemyWrap.offsetWidth;
+        enemyWrap.classList.add('anim-shake');
+
+        enemyCols[colIdx] = enemyCols[colIdx].filter(v => v !== value);
+        renderBoards();
+
+        setTimeout(() => {
+          isPlayerTurn = !isPlayerTurn;
+          nextTurn();
+        }, 380);
+      }, 280);
+    } else {
+      setTimeout(() => {
+        isPlayerTurn = !isPlayerTurn;
+        nextTurn();
+      }, 360);
+    }
+  }
+
+  function performAITurn() {
+    const validCols = [0, 1, 2].filter(i => oppCols[i].length < 3);
+    if (validCols.length === 0) return;
+
+    let chosenCol = validCols[Math.floor(Math.random() * validCols.length)];
+
+    if (Math.random() < currentOpponent.skill) {
+      let bestScore = -9999;
+      validCols.forEach(c => {
+        const simOpp = oppCols.map(arr => [...arr]);
+        const simPlayer = playerCols.map(arr => [...arr]);
+
+        simOpp[c].push(currentDie);
+        const smashed = simPlayer[c].filter(v => v === currentDie);
+        const lostPlayerPoints = calcColumnScore(simPlayer[c]) - calcColumnScore(simPlayer[c].filter(v => v !== currentDie));
+        const gainedOppPoints = calcColumnScore(simOpp[c]) - calcColumnScore(oppCols[c]);
+
+        const heuristic = gainedOppPoints + lostPlayerPoints * 1.25 + (smashed.length * 4);
+        if (heuristic > bestScore) {
+          bestScore = heuristic;
+          chosenCol = c;
+        }
+      });
+    }
+
+    placeDie(false, chosenCol, currentDie);
+  }
+
+  function renderBoards(justPlacedPlayerCol = -1, justPlacedOppCol = -1) {
+    renderSingleBoard('board-opp', 'col-scores-opp', oppCols, false, justPlacedOppCol);
+    renderSingleBoard('board-player', 'col-scores-player', playerCols, true, justPlacedPlayerCol);
+
+    document.getElementById('score-opp-total').textContent = calcTotalScore(oppCols);
+    document.getElementById('score-player-total').textContent = calcTotalScore(playerCols);
+  }
+
+  function renderSingleBoard(boardId, scoresId, cols, isPlayer, highlightCol) {
+    const boardEl = document.getElementById(boardId);
+    const scoresEl = document.getElementById(scoresId);
+    boardEl.innerHTML = '';
+    scoresEl.innerHTML = '';
+
+    for (let c = 0; c < 3; c++) {
+      const colData = cols[c];
+      const colScore = calcColumnScore(colData);
+
+      const scoreDiv = document.createElement('div');
+      scoreDiv.className = 'col-score-val';
+      if (colScore > 0) scoreDiv.classList.add('has-points');
+      const rawSum = colData.reduce((a, b) => a + b, 0);
+      if (colScore > rawSum) scoreDiv.classList.add('boosted');
+      scoreDiv.textContent = colScore;
+      scoresEl.appendChild(scoreDiv);
+
+      const freq = {};
+      colData.forEach(v => freq[v] = (freq[v] || 0) + 1);
+
+      const colDiv = document.createElement('div');
+      colDiv.className = 'board-col';
+      if (isPlayer && isPlayerTurn && !isBusy && colData.length < 3) {
+        colDiv.classList.add('selectable');
+        colDiv.onclick = () => handlePlayerColumnClick(c);
+      }
+
+      for (let r = 0; r < 3; r++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const dataIdx = isPlayer ? r : (2 - r);
+        const val = colData[dataIdx];
+
+        if (val !== undefined) {
+          const isNew = (c === highlightCol && dataIdx === colData.length - 1);
+          const dieEl = createDieElement(val, freq[val], isNew ? 'anim-place' : '');
+          cell.appendChild(dieEl);
+        }
+        colDiv.appendChild(cell);
+      }
+      boardEl.appendChild(colDiv);
+    }
+  }
+
+  function finishMatch() {
+    const pScore = calcTotalScore(playerCols);
+    const oScore = calcTotalScore(oppCols);
+    const bet = currentOpponent.bet;
+
+    const modalTitle = document.getElementById('modal-title');
+    const modalQuote = document.getElementById('modal-quote');
+    const modalReward = document.getElementById('modal-reward');
+
+    document.getElementById('final-player-score').textContent = pScore;
+    document.getElementById('final-opp-score').textContent = oScore;
+
+    if (pScore > oScore) {
+      coins += bet;
+      modalTitle.textContent = 'Победа!';
+      modalTitle.style.color = '#e6b85c';
+      modalQuote.textContent = currentOpponent.loseQuote;
+      modalReward.textContent = `Выигрыш: +${bet} 🪙`;
+      sfxWin();
+    } else if (pScore < oScore) {
+      coins = Math.max(0, coins - bet);
+      modalTitle.textContent = 'Поражение';
+      modalTitle.style.color = '#ff6b6b';
+      modalQuote.textContent = currentOpponent.winQuote;
+      modalReward.textContent = `Проигрыш: -${bet} 🪙`;
+      sfxLose();
+    } else {
+      modalTitle.textContent = 'Ничья!';
+      modalTitle.style.color = '#f5efe6';
+      modalQuote.textContent = '«Редкий исход для Одинокой Хижины...»';
+      modalReward.textContent = 'Монеты остались при тебе (0 🪙)';
+    }
+
+    updateCoinsUI();
+    document.getElementById('result-modal').classList.add('show');
+  }
+
+  updateCoinsUI();
+</script>
+</body>
+</html>
