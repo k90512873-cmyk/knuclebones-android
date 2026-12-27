@@ -1,0 +1,8 @@
+{
+  "appId": "com.lamb.knucklebones",
+  "appName": "Кости: Одинокая Хижина",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
