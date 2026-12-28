@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Кости — Cult of the Lamb: Woolhaven</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="skin-bone">
+<div id="app">
+  <!-- БОКОВОЕ МЕНЮ (ТРИ ПОЛОСКИ ☰) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer(event)">
+    <aside class="side-drawer" onclick="event.stopPropagation()">
+      <div class="profile-box">
+        <div class="profile-avatar" id="drawer-avatar" onclick="cycleProfileAvatar()">🐑</div>
+        <div class="profile-meta">
+          <h3 id="drawer-username">Гость Агнца</h3>
+          <p id="drawer-status">Офлайн-режим (без аккаунта)</p>
+        </div>
+      </div>
+
+      <div class="drawer-auth-row">
+        <button class="drawer-auth-btn" id="drawer-btn-reg" onclick="openAuthScreen('register')">Регистрация</button>
+        <button class="drawer-auth-btn" id="drawer-btn-login" onclick="openAuthScreen('login')">Вход</button>
+      </div>
+
+      <button class="drawer-nav-btn" onclick="openMyCupsScreen()">
+        <span>🏆 Мои кубки</span>
+        <span id="drawer-cups-mini" style="font-size:11px; color:var(--gold);">🦴0 🏆0 💎0</span>
+      </button>
+
+      <button class="drawer-nav-btn" id="drawer-btn-friends" onclick="openFriendsScreen()">
+        <span>🐑 Мои друзья</span>
+        <span style="font-size:11px; color:var(--ancient);">Чат и дуэль</span>
+      </button>
+
+      <button class="drawer-nav-btn" id="drawer-btn-requests" onclick="openRequestsScreen()">
+        <span>✉️ Заявки в друзья</span>
+        <span id="drawer-req-badge" style="font-size:11px; color:#ff8787;">Поиск</span>
+      </button>
+
+      <button class="drawer-nav-btn" onclick="openGlobalLeaderboard()">
+        <span>👑 Зал Славы (Онлайн)</span>
+        <span style="font-size:11px; color:var(--gold);">Топ</span>
+      </button>
+
+      <button class="drawer-nav-btn" id="drawer-btn-logout" style="display:none; border-color:#ff6b6b; color:#ff8787;" onclick="logoutAccount()">
+        <span>🚪 Выйти из аккаунта</span>
+      </button>
+
+      <button class="icon-btn" style="margin-top:auto;" onclick="forceCloseDrawer()">✕ Закрыть меню</button>
+    </aside>
+  </div>
+
+  <!-- ВХОД / РЕГИСТРАЦИЯ -->
+  <section id="screen-auth" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="skipAuthAsGuest()">← Играть как Гость</button>
+      <span style="color:var(--gold); font-size:12px; font-weight:bold;">Культ Онлайн</span>
+    </div>
+
+    <div class="auth-box" id="auth-form-register">
+      <h2 style="color:var(--gold); text-align:center; font-size:21px;">Регистрация в Культе</h2>
+      <p style="font-size:11.5px; color:var(--text-muted); text-align:center;">Создай профиль для Челленджей, друзей и Доски лидеров</p>
+      <input class="auth-input" id="reg-username" type="text" placeholder="Имя культиста (логин)" maxlength="18">
+      <input class="auth-input" id="reg-password" type="password" placeholder="Пароль (минимум 6 символов)">
+      <input class="auth-input" id="reg-email" type="email" placeholder="Email (только для сброса пароля)">
+      <button class="btn-primary" onclick="handleRegister()">Создать аккаунт</button>
+      <button class="auth-link" onclick="switchAuthMode('login')">Уже есть аккаунт? Войти</button>
+      <button class="auth-link" style="color:var(--text-muted);" onclick="skipAuthAsGuest()">Продолжить без аккаунта (Гость)</button>
+    </div>
+
+    <div class="auth-box" id="auth-form-login" style="display:none;">
+      <h2 style="color:var(--gold); text-align:center; font-size:21px;">Вход в Культ</h2>
+      <input class="auth-input" id="login-username" type="text" placeholder="Имя культиста">
+      <input class="auth-input" id="login-password" type="password" placeholder="Пароль">
+      <button class="btn-primary" onclick="handleLogin()">Войти</button>
+      <button class="auth-link" onclick="switchAuthMode('forgot')">Забыл пароль?</button>
+      <button class="auth-link" onclick="switchAuthMode('register')">Нет аккаунта? Регистрация</button>
+      <button class="auth-link" style="color:var(--text-muted);" onclick="skipAuthAsGuest()">Продолжить как Гость</button>
+    </div>
+
+    <div class="auth-box" id="auth-form-forgot" style="display:none;">
+      <h2 style="color:var(--gold); text-align:center; font-size:20px;">Восстановление пароля</h2>
+      <p style="font-size:12px; color:var(--text-muted); text-align:center;">Введи Email, который указывал при регистрации — мы пришлём ссылку для смены пароля.</p>
+      <input class="auth-input" id="forgot-email" type="email" placeholder="Твой Email">
+      <button class="btn-primary" onclick="handleForgotPassword()">Отправить письмо</button>
+      <button class="auth-link" onclick="switchAuthMode('login')">← Вернуться ко входу</button>
+    </div>
+    <div style="height:10px;"></div>
+  </section>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <section id="screen-menu" class="screen active">
+    <div class="top-bar">
+      <button class="hamburger-btn" onclick="openDrawer()">☰<span class="notif-dot" id="menu-notif-dot"></span></button>
+      <div class="coin-badge">🪙 <span id="menu-coins">50</span></div>
+      <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊 Звук</button>
+    </div>
+
+    <div class="menu-hero">
+      <div class="emblem">
+        <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+          <rect x="10" y="10" width="44" height="44" rx="10" fill="#f4ebd9" stroke="#e6b85c" stroke-width="3"/>
+          <circle cx="22" cy="22" r="4.5" fill="#c92a2a"/>
+          <circle cx="42" cy="22" r="4.5" fill="#1c1311"/>
+          <circle cx="32" cy="32" r="5" fill="#c92a2a"/>
+          <circle cx="22" cy="42" r="4.5" fill="#1c1311"/>
+          <circle cx="42" cy="42" r="4.5" fill="#c92a2a"/>
+        </svg>
+      </div>
+      <h1 class="title-main">Кости</h1>
+      <p class="title-sub" id="menu-user-subtitle">Cult of the Lamb • Woolhaven</p>
+    </div>
+
+    <div class="menu-buttons">
+      <button class="btn-primary" onclick="showScreen('screen-shack')">Играть</button>
+      <button class="btn-secondary btn-crusade" onclick="startCrusade()">Поход ❤️❤️❤️</button>
+      <button class="btn-secondary btn-ancient" id="btn-menu-challenges" onclick="openChallengesScreen()">Челленджи 🌐</button>
+      <button class="btn-secondary" onclick="showScreen('screen-shop')">Лавка Руно</button>
+      <button class="btn-secondary" onclick="showScreen('screen-rules')">Правила</button>
+    </div>
+  </section>
+  <!-- МОИ КУБКИ 🏆 -->
+  <section id="screen-cups" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <span style="color:var(--gold); font-weight:bold;">Мои кубки 🏆</span>
+    </div>
+    <div class="trophy-shelf" style="margin-top:8px;">
+      <div class="trophy-slot"><strong id="cup-count-silver">🦴 0</strong><span>Костяной серебр.</span></div>
+      <div class="trophy-slot"><strong id="cup-count-gold">🏆 0</strong><span>Костяной золотой</span></div>
+      <div class="trophy-slot"><strong id="cup-count-diamond">💎 0</strong><span>Костяной алмаз.</span></div>
+    </div>
+    <div class="tab-subtitle-bar" id="cups-slept-count">Повержено Древних Епископов: 0</div>
+    <div class="opponents-list" id="cups-history-list"></div>
+  </section>
+
+  <!-- МОИ ДРУЗЬЯ 🐑 И ЛИЧНЫЙ ЧАТ -->
+  <section id="screen-friends" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <span style="color:var(--gold); font-weight:bold;">Мои друзья 🐑</span>
+      <button class="icon-btn" onclick="openRequestsScreen()">+ Найти</button>
+    </div>
+    <div class="opponents-list" id="friends-list-container" style="margin-top:8px;"></div>
+  </section>
+
+  <section id="screen-chat" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="openFriendsScreen()">← Друзья</button>
+      <span id="chat-friend-name" style="color:var(--gold); font-weight:bold;">Чат</span>
+      <button class="icon-btn" style="border-color:var(--crimson-bright); color:#ff8787;" onclick="inviteFriendToDuel()">🎲 Дуэль</button>
+    </div>
+    <div class="chat-messages" id="chat-messages-box"></div>
+    <div class="chat-input-row">
+      <input class="auth-input" id="chat-input-text" type="text" placeholder="Написать сообщение..." maxlength="200">
+      <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="sendChatMessage()">➤</button>
+    </div>
+  </section>
+
+  <!-- ЗАЯВКИ В ДРУЗЬЯ -->
+  <section id="screen-requests" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <span style="color:var(--gold); font-weight:bold;">Заявки в друзья ✉️</span>
+    </div>
+    <div class="tabs-grid" style="margin:6px 0;">
+      <button class="tab-btn active" id="reqtab-send" onclick="switchReqTab('send')">Кинуть заявку (Поиск)</button>
+      <button class="tab-btn" id="reqtab-incoming" onclick="switchReqTab('incoming')">Принять заявку</button>
+    </div>
+    <div id="req-search-wrap" style="width:100%; margin-bottom:6px;">
+      <input class="auth-input" id="player-search-input" type="text" placeholder="🔍 Поиск игрока по имени..." oninput="renderPlayersSearchList()">
+    </div>
+    <div class="opponents-list" id="requests-container"></div>
+  </section>
+
+  <!-- ЧЕЛЛЕНДЖИ И ДОСКА ЛИДЕРОВ -->
+  <section id="screen-challenges" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="chal-coins">50</span></div>
+    </div>
+    <div style="text-align:center; margin: 2px 0;">
+      <h2 style="color:var(--ancient); font-size:18px;">Пробуждение Древних 🌐</h2>
+      <p id="chal-season-title" style="color:var(--text-muted); font-size:11px;">Загрузка древних свитков...</p>
+    </div>
+    <div class="tabs-grid" style="margin: 5px 0;">
+      <button class="tab-btn tab-ancient active" id="subtab-bosses" onclick="switchChallengeSubtab('bosses')">Древние Епископы</button>
+      <button class="tab-btn tab-ancient" id="subtab-leaders" onclick="switchChallengeSubtab('leaders')">Доска лидеров 🏆</button>
+    </div>
+    <div class="opponents-list" id="challenges-container"></div>
+    <button class="icon-btn" style="width:100%; margin-top:6px;" onclick="refreshChallengeTab()">🔄 Обновить из сети</button>
+  </section>
+
+  <!-- ОФЛАЙН ЛОКАЦИИ -->
+  <section id="screen-shack" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="shack-coins">50</span></div>
+    </div>
+    <div class="tabs-grid">
+      <button class="tab-btn active" id="tab-shack" onclick="selectTab('shack')">Одинокая Хижина</button>
+      <button class="tab-btn" id="tab-bishops" onclick="selectTab('bishops')">Земли Древней Веры</button>
+      <button class="tab-btn tab-boss" id="tab-boss" onclick="selectTab('boss')">Тот-Кто-Ждёт 💀</button>
+      <button class="tab-btn tab-wool" id="tab-woolhaven" onclick="selectTab('woolhaven')">Вулхейвен ❄️</button>
+      <button class="tab-btn tab-wide" id="tab-passerby" onclick="selectTab('passerby')">Проходимец (обновление раз в 3ч)</button>
+    </div>
+    <div class="tarot-toggle-bar">
+      <span>🔮 Карты Таро (модификаторы)</span>
+      <button class="tarot-switch on" id="btn-tarot-toggle" onclick="toggleTarot()">ВКЛ</button>
+    </div>
+    <div class="tab-subtitle-bar" id="tab-subtitle">Завсегдатаи Одинокой Хижины</div>
+    <div class="opponents-list" id="opponents-container"></div>
+  </section>
+
+  <!-- ЛАВКА РУНО -->
+  <section id="screen-shop" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Меню</button>
+      <div class="coin-badge">🪙 <span id="shop-coins">50</span></div>
+    </div>
+    <div style="text-align:center; margin: 6px 0;">
+      <h2 style="color:var(--gold); font-size:20px;">Лавка Руно</h2>
+      <p style="color:var(--text-muted); font-size:12px;">Выбери облик своих игральных костей</p>
+    </div>
+    <div class="shop-grid" id="shop-container"></div>
+  </section>
+
+  <!-- ПРАВИЛА -->
+  <section id="screen-rules" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="showScreen('screen-menu')">← Назад</button>
+      <span style="color: var(--gold); font-weight: bold;">Свод правил</span>
+    </div>
+    <div class="rules-box">
+      <div class="rule-item">
+        <h4>1. Базовые правила</h4>
+        <p>По очереди бросайте кость и ставьте на поле 3×3. Одинаковые кости в одном столбце умножаются: (4+4)×2 = 16, (6+6+6)×3 = 54. Совпадение в столбце врага уничтожает его кости.</p>
+      </div>
+      <div class="rule-item">
+        <h4>2. Онлайн-профиль, Друзья 🐑 и Кубки 🏆</h4>
+        <p>Войди в аккаунт, чтобы открыть Челленджи 🌐, переписываться с друзьями, приглашать их на живые дуэли и завоёвывать Костяные кубки (🦴 серебряный, 🏆 золотой, 💎 алмазный) для мировой Доски лидеров.</p>
+      </div>
+      <div class="rule-item">
+        <h4>3. Карты Таро 🔮 и Поход ❤️❤️❤️</h4>
+        <p>Золотое Руно (комбо ×4), Глаз Змеи (единица взрывает весь столбец), Шулер (переброс), Жажда Крови (+4 очка за снос). В Походе 6 боёв на 3 сердца с джекпотом +250 🪙.</p>
+      </div>
+    </div>
+    <button class="btn-primary" style="max-width: 280px;" onclick="showScreen('screen-shack')">К столу</button>
+  </section>
+
+  <!-- ИГРОВАЯ АРЕНА -->
+  <section id="screen-game" class="screen">
+    <div class="player-strip" id="strip-opp">
+      <div class="p-identity">
+        <div class="p-avatar-sm" id="game-opp-avatar">🐀</div>
+        <div>
+          <div class="p-name" id="game-opp-name">Ратау</div>
+          <div class="p-status" id="game-opp-status">Ожидает...</div>
+        </div>
+      </div>
+      <div class="total-score" id="score-opp-total">0</div>
+    </div>
+
+    <div class="tarot-strip" id="tarot-arena-strip" style="display:none;">
+      <div class="tarot-pill" id="pill-player-tarot">🔮 Ты: —</div>
+      <div class="tarot-pill" id="pill-opp-tarot" style="text-align:right;">Враг: — 🔮</div>
+    </div>
+
+    <div class="board-wrapper" id="opp-board-wrap">
+      <div class="board-grid" id="board-opp"></div>
+      <div class="col-scores" id="col-scores-opp"></div>
+    </div>
+
+    <div class="center-arena">
+      <div class="center-controls">
+        <button class="icon-btn" onclick="quitMatch()">✕ Выйти</button>
+        <button class="reroll-btn" id="btn-reroll" style="display:none;" onclick="useTarotReroll()">🎲 Переброс (1)</button>
+      </div>
+      <div class="dice-tray">
+        <div id="active-die-slot"></div>
+      </div>
+      <div class="turn-banner" id="turn-banner">Твой ход</div>
+    </div>
+
+    <div class="board-wrapper" id="player-board-wrap">
+      <div class="col-scores" id="col-scores-player"></div>
+      <div class="board-grid" id="board-player"></div>
+    </div>
+
+    <div class="player-strip" id="strip-player">
+      <div class="p-identity">
+        <div class="p-avatar-sm" id="game-player-avatar">🐑</div>
+        <div>
+          <div class="p-name" id="game-player-name">Агнец</div>
+          <div class="p-status" id="game-player-status">Выбери столбец</div>
+        </div>
+      </div>
+      <div class="total-score" id="score-player-total">0</div>
+    </div>
+  </section>
+
+  <!-- МОДАЛКА РЕЗУЛЬТАТА МАТЧА -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Победа!</h2>
+      <p id="modal-quote" style="font-size: 12.5px; color: var(--text-muted); font-style: italic;"></p>
+      <div class="modal-scores">
+        <div class="m-score-block">
+          <span>Агнец</span>
+          <strong id="final-player-score">0</strong>
+        </div>
+        <div class="m-score-block">
+          <span id="final-opp-label">Ратау</span>
+          <strong id="final-opp-score">0</strong>
+        </div>
+      </div>
+      <div class="modal-reward" id="modal-reward">+10 🪙</div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-modal-next" onclick="restartMatch()">Сыграть ещё</button>
+        <button class="btn-secondary" onclick="closeModalToShack()">В меню выбора</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ВХОДЯЩЕГО ПРИГЛАШЕНИЯ В ДУЭЛЬ -->
+  <div class="modal-overlay" id="duel-invite-modal">
+    <div class="modal-card">
+      <div style="font-size:38px; margin-bottom:6px;">⚔️🎲</div>
+      <h2 class="modal-title" style="font-size:21px;">Вызов в Кости!</h2>
+      <p id="duel-invite-text" style="font-size:13px; color:var(--text-main); margin:10px 0 16px;">Друг приглашает тебя сыграть партию!</p>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="acceptDuelInvite()">Принять бой!</button>
+        <button class="btn-secondary" onclick="declineDuelInvite()">Отклонить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="online.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
